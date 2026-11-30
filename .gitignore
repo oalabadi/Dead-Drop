@@ -136,3 +136,9 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Blender auto backups
+*.blend1
+
+# Asset Store editor plugin (licensed, not redistributable)
+/Packages/com.merry-yellow.code-assist/
