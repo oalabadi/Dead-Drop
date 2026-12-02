@@ -4,8 +4,9 @@ using Unity.Netcode;
 using UnityEngine;
 
 // EnginePart / GearboxPart are the spare crates; EngineUnit / GearboxUnit are what's inside once unpacked.
-public enum ItemKind : byte { Package, FuelCan, EnginePart, GearboxPart, EngineUnit, GearboxUnit }
-public enum ItemState : byte { Loose, Carried, Stowed }
+public enum ItemKind : byte { Package, FuelCan, EnginePart, GearboxPart, EngineUnit, GearboxUnit, Flashlight, Pistol, Food, Ammo, Axe, Shovel, Map, Reviver }
+// Pocketed: in a player's inventory but not in their hands (hidden, follows them).
+public enum ItemState : byte { Loose, Carried, Stowed, Pocketed }
 
 public struct StowSpot : INetworkSerializable, IEquatable<StowSpot>
 {
@@ -62,6 +63,18 @@ public class CarryItem : NetworkBehaviour
     [Header("Holding")]
     [SerializeField] private float holdDistance = 0.65f;
     [SerializeField] private float holdDrop = 0.25f;
+    [Tooltip("Hold it like a tool, in the right hand, at an offset from the eyes (camera space).")]
+    [SerializeField] private bool toolHold;
+    [SerializeField] private Vector3 heldOffset = new Vector3(0.22f, -0.25f, 0.45f);
+    [SerializeField] private Vector3 heldEuler;
+    [Tooltip("Boxes and cans: turn it this much (degrees, around up) while held. -90 = a quarter turn counter-clockwise.")]
+    [SerializeField] private float heldYaw;
+
+    public float HeldYaw => heldYaw;
+    // Size as seen from the holder (width across, length away from them).
+    public Vector3 HeldSize => Mathf.Abs(Mathf.DeltaAngle(0f, heldYaw)) > 45f && Mathf.Abs(Mathf.DeltaAngle(0f, heldYaw)) < 135f ? new Vector3(size.z, size.y, size.x) : size;
+
+    public bool ToolHold => toolHold;
 
     [Header("Network")]
     [SerializeField] private float sendRate = 15f;
@@ -99,6 +112,15 @@ public class CarryItem : NetworkBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        // Calmer physics: overlapping items push apart gently instead of launching each other,
+        // and nothing spins like crazy.
+        body.maxDepenetrationVelocity = 1.5f;
+        // Plain collision: continuous modes sweep from the old spot when an item is moved to another
+        // map with the van, and fling it away.
+        body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        body.maxAngularVelocity = 8f;
+        if (body.angularDamping < 0.6f) body.angularDamping = 0.6f;
+        if (body.linearDamping < 0.1f) body.linearDamping = 0.1f;
         colliders = GetComponentsInChildren<Collider>(true);
     }
 
@@ -156,13 +178,14 @@ public class CarryItem : NetworkBehaviour
             transform.SetPositionAndRotation(sp, sr);
         }
         foreach (var c in colliders)
-            c.enabled = s != ItemState.Carried;
+            c.enabled = s != ItemState.Carried && s != ItemState.Pocketed;
         // A shelved item is placed every frame and touches the van's own boards; without this the
         // van's physics keeps getting shoved by its own cargo.
-        if (s != ItemState.Carried)
+        if (s != ItemState.Carried && s != ItemState.Pocketed)
             IgnoreVan(s == ItemState.Stowed);
         if (interactable != null)
-            interactable.CanInteract = s != ItemState.Carried;
+            interactable.CanInteract = s != ItemState.Carried && s != ItemState.Pocketed;
+        ShowModel(s != ItemState.Pocketed);
         posedOnce = false;
     }
 
@@ -220,14 +243,101 @@ public class CarryItem : NetworkBehaviour
 
     // ---------------- host ----------------
 
+    // ---- inventory ----
+
+    public const int Slots = 3;
+    public const byte NoSlot = 255;
+    private readonly NetworkVariable<byte> slot = new NetworkVariable<byte>(NoSlot);
+
+    // Small things (flashlight, gun, food, ammo, axe, shovel, map) go in the 3-slot inventory;
+    // everything else (boxes, cans, engine...) takes both hands.
+    public bool Pocketable => kind >= ItemKind.Flashlight && kind != ItemKind.Reviver;
+    public int Slot => slot.Value;
+    public bool Owned => state.Value == ItemState.Carried || state.Value == ItemState.Pocketed;
+    public bool InInventoryOf(ulong clientId) => IsSpawned && Pocketable && Owned && carrier.Value == clientId;
+    public bool InMyInventory => IsSpawned && InInventoryOf(NetworkManager.LocalClientId);
+
+    // The item in a player's inventory slot (null = empty).
+    public static CarryItem InSlot(ulong clientId, int index)
+    {
+        foreach (var item in All)
+            if (item != null && item.InInventoryOf(clientId) && item.slot.Value == index) return item;
+        return null;
+    }
+
+    public static bool HasKind(ulong clientId, ItemKind k)
+    {
+        foreach (var item in All)
+            if (item != null && item.kind == k && item.InInventoryOf(clientId)) return true;
+        return false;
+    }
+
+    public static int FreeSlot(ulong clientId, int preferred)
+    {
+        if (preferred >= 0 && preferred < Slots && InSlot(clientId, preferred) == null) return preferred;
+        for (int i = 0; i < Slots; i++) if (InSlot(clientId, i) == null) return i;
+        return -1;
+    }
+
+    // Holding something big (a box, a fuel can...) in both hands.
+    public static bool HandsBusy(ulong clientId)
+    {
+        foreach (var item in All)
+            if (item != null && item.IsSpawned && !item.Pocketable && item.state.Value == ItemState.Carried && item.carrier.Value == clientId)
+                return true;
+        return false;
+    }
+
+    // Host: hand / pocket an inventory item (PlayerInventory decides which one is in the hand).
+    public void SetInHand(bool inHand)
+    {
+        if (!IsServer || !Owned || !Pocketable) return;
+        var want = inHand ? ItemState.Carried : ItemState.Pocketed;
+        if (state.Value != want) state.Value = want;
+    }
+
+    // Host: ammo count of an ammo box (the Ammo kind), moved between boxes and the gun.
+    private AmmoBox ammo;
+    private AmmoBox AmmoOf => ammo != null ? ammo : (ammo = GetComponent<AmmoBox>());
+
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void PickUpRpc(RpcParams rpcParams = default)
     {
         ulong sender = rpcParams.Receive.SenderClientId;
-        if (state.Value == ItemState.Carried || IsCovered || IsCarrying(sender) || IsSeated(sender))
+        if (Owned || IsCovered || HandsBusy(sender) || (TryGetComponent<Package>(out var delivered) && delivered.Delivered))
             return;
+
+        if (!Pocketable)
+        {
+            // Both hands: whatever small thing was in them goes into the inventory (PlayerInventory).
+            if (IsSeated(sender)) return;
+            carrier.Value = sender;
+            state.Value = ItemState.Carried;
+            return;
+        }
+
+        // Ammo tops up the boxes you already have first (two boxes make a full magazine).
+        if (kind == ItemKind.Ammo && AmmoOf != null)
+        {
+            foreach (var other in All.ToArray())
+            {
+                if (other == this || other == null || other.kind != ItemKind.Ammo || !other.InInventoryOf(sender) || other.AmmoOf == null) continue;
+                other.AmmoOf.TakeFrom(AmmoOf);
+                if (AmmoOf.Rounds <= 0) { Despawn(); return; }
+            }
+        }
+
+        // One flashlight each.
+        if (kind == ItemKind.Flashlight && HasKind(sender, ItemKind.Flashlight)) return;
+
+        var inv = PlayerInventory.Of(sender);
+        int active = inv != null ? inv.Active : 0;
+        int free = FreeSlot(sender, active);
+        if (free < 0) return;   // inventory full
+        slot.Value = (byte)free;
         carrier.Value = sender;
-        state.Value = ItemState.Carried;
+        state.Value = ItemState.Pocketed;
+        if (inv != null) inv.ServerSelect(free);   // what you pick up ends up in your hand
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -254,6 +364,7 @@ public class CarryItem : NetworkBehaviour
     {
         if (!IsServer) return;
         carrier.Value = Nobody;
+        slot.Value = NoSlot;
         state.Value = ItemState.Loose;   // ApplyState makes it dynamic
         transform.SetPositionAndRotation(position, rotation);
         body.position = position;
@@ -280,6 +391,7 @@ public class CarryItem : NetworkBehaviour
         if (!IsServer) return;
         spot.Value = new StowSpot { Shelf = shelf.Id, X = (byte)x, Z = (byte)z, Rotated = rotated, Base = baseHeight };
         carrier.Value = Nobody;
+        slot.Value = NoSlot;
         state.Value = ItemState.Stowed;
     }
 
@@ -291,6 +403,38 @@ public class CarryItem : NetworkBehaviour
         NetworkObject.Despawn(!sceneItem);
         if (sceneItem)
             gameObject.SetActive(false);
+    }
+
+    // ---- map travel (host): loose items riding in the van ----
+
+    public void HoldForTravel(bool hold) => HoldForTravel(hold, Vector3.zero);
+
+    // Host. When released, the item starts out with this velocity (riding in a van that keeps going).
+    public void HoldForTravel(bool hold, Vector3 velocity)
+    {
+        if (!IsServer) return;
+        if (hold)
+        {
+            body.isKinematic = true;
+        }
+        else
+        {
+            body.isKinematic = state.Value != ItemState.Loose;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = velocity;
+                body.angularVelocity = Vector3.zero;
+            }
+        }
+    }
+
+    public void TravelPlace(Vector3 position, Quaternion rotation)
+    {
+        if (!IsServer) return;
+        transform.SetPositionAndRotation(position, rotation);
+        body.position = position;
+        body.rotation = rotation;
+        PublishPose(true);
     }
 
     private void TrySnapToNearestShelf()
@@ -315,7 +459,7 @@ public class CarryItem : NetworkBehaviour
         if (best == null) return;
 
         var lp = best.transform.InverseTransformPoint(transform.position);
-        bool rotated = Mathf.Abs(Mathf.DeltaAngle(0f, (Quaternion.Inverse(best.transform.rotation) * transform.rotation).eulerAngles.y)) > 45f;
+        bool rotated = false;   // items placed in the scene lie flat
         best.CellAt(lp, this, rotated, out int x, out int z);
         if (!best.Fits(this, x, z, rotated, this))
         {
@@ -328,7 +472,7 @@ public class CarryItem : NetworkBehaviour
 
     private void OnClientLeft(ulong clientId)
     {
-        if (state.Value == ItemState.Carried && carrier.Value == clientId)
+        if ((state.Value == ItemState.Carried || state.Value == ItemState.Pocketed) && carrier.Value == clientId)
             Release(body.position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
     }
 
@@ -427,6 +571,7 @@ public class CarryItem : NetworkBehaviour
         switch (state.Value)
         {
             case ItemState.Carried: FollowCarrier(); break;
+            case ItemState.Pocketed: FollowPocket(); break;
             case ItemState.Stowed: if (!IsServer) SitOnShelf(); break;   // the host moves it in FixedUpdate
             default: if (!IsServer) FollowPose(); break;
         }
@@ -434,20 +579,78 @@ public class CarryItem : NetworkBehaviour
 
     private void FollowCarrier()
     {
-        var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(carrier.Value);
+        var player = PlayerHealth.PlayerOf(carrier.Value);
         if (player == null) return;
 
         Vector3 centre;
         var yaw = Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f);
         var cam = carrier.Value == NetworkManager.LocalClientId ? Camera.main : null;
-        if (cam != null)
-            // Bigger things (engine, gearbox) are held further out and lower so they don't fill the view.
-            centre = cam.transform.position + cam.transform.forward * (holdDistance + 0.35f * Mathf.Max(size.x, size.z)) - cam.transform.up * (holdDrop + 0.45f * size.y);
-        else
-            centre = player.transform.position + yaw * new Vector3(0f, 1.05f, 0.45f);
 
-        transform.SetPositionAndRotation(centre - Vector3.up * (size.y * 0.5f), yaw);
+        // Tools (axe, gun, flashlight...) sit in the right hand, pointing where you look.
+        if (toolHold)
+        {
+            if (cam != null)
+                transform.SetPositionAndRotation(cam.transform.TransformPoint(heldOffset), cam.transform.rotation * Quaternion.Euler(heldEuler));
+            else
+            {
+                var eyes = player.transform.position + Vector3.up * 1.35f;
+                transform.SetPositionAndRotation(eyes + yaw * heldOffset, yaw * Quaternion.Euler(heldEuler));
+            }
+            return;
+        }
+
+        if (cam != null)
+        {
+            // Held against the chest: the near side of the box is 'holdDistance' in front of the eyes,
+            // so the hands can grab its sides whatever its size (bigger boxes stick out further).
+            centre = cam.transform.position + cam.transform.forward * (holdDistance + 0.5f * HeldSize.z) - cam.transform.up * (holdDrop + 0.45f * size.y);
+            // Looking down would pull it into your own body: keep it out in front, no lower than the waist.
+            var flat = yaw * Vector3.forward;
+            var feet = player.transform.position;
+            float ahead = Vector3.Dot(centre - feet, flat);
+            float need = 0.34f + 0.5f * HeldSize.z;
+            if (ahead < need) centre += flat * (need - ahead);
+            centre.y = Mathf.Max(centre.y, feet.y + 0.72f + 0.5f * size.y);
+        }
+        else
+            centre = player.transform.position + yaw * new Vector3(0f, 1.05f, 0.3f + 0.5f * HeldSize.z);
+
+        transform.SetPositionAndRotation(centre - Vector3.up * (size.y * 0.5f), yaw * Quaternion.Euler(0f, heldYaw, 0f));
     }
+
+    // In the inventory: rides along at the player's chest, out of sight (a flashlight still shines from there).
+    private void FollowPocket()
+    {
+        var player = PlayerHealth.PlayerOf(carrier.Value);
+        if (player == null) return;
+        var yaw = Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f);
+        transform.SetPositionAndRotation(player.transform.position + yaw * new Vector3(0f, 1.45f, 0.3f), yaw);
+    }
+
+    private Renderer[] modelRenderers;
+    private bool[] modelWasOn;
+
+    // Hide the item's model while it's pocketed (lights stay as they are).
+    private void ShowModel(bool show)
+    {
+        if (modelRenderers == null)
+        {
+            modelRenderers = GetComponentsInChildren<Renderer>(true);
+            modelWasOn = new bool[modelRenderers.Length];
+            for (int i = 0; i < modelRenderers.Length; i++) modelWasOn[i] = modelRenderers[i] != null && modelRenderers[i].enabled;
+            hidden = false;
+        }
+        if (show == !hidden) return;
+        for (int i = 0; i < modelRenderers.Length; i++)
+        {
+            var r = modelRenderers[i];
+            if (r == null) continue;
+            if (!show) { modelWasOn[i] = r.enabled; r.enabled = false; }
+            else r.enabled = modelWasOn[i];
+        }
+        hidden = !show;
+    }
+    private bool hidden;
 
     private void SitOnShelf()
     {

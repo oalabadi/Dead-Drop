@@ -10,6 +10,8 @@ public static class GameSettings
     private const string VolumeKey = "settings.volume";
     private const string FullscreenKey = "settings.fullscreen";
     private const string BindingsKey = "settings.bindings";
+    private const string ShowFpsKey = "settings.showFps";
+    private const string ShowPingKey = "settings.showPing";
 
     public const float MinSensitivity = 0.1f, MaxSensitivity = 3f;
     public const float MinFov = 60f, MaxFov = 100f;
@@ -18,6 +20,8 @@ public static class GameSettings
     public static float Fov { get; private set; } = 70f;
     public static float Volume { get; private set; } = 1f;
     public static bool Fullscreen { get; private set; } = true;
+    public static bool ShowFps { get; private set; } = true;    // "FPS: 60" at the top right
+    public static bool ShowPing { get; private set; } = true;   // "PING: 42ms" under it (players who joined)
 
     public static event Action Changed;
 
@@ -28,6 +32,8 @@ public static class GameSettings
         Fov = PlayerPrefs.GetFloat(FovKey, 70f);
         Volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
         Fullscreen = PlayerPrefs.GetInt(FullscreenKey, 1) == 1;
+        ShowFps = PlayerPrefs.GetInt(ShowFpsKey, 1) == 1;
+        ShowPing = PlayerPrefs.GetInt(ShowPingKey, 1) == 1;
         Apply();
     }
 
@@ -58,6 +64,20 @@ public static class GameSettings
         Fullscreen = value;
         PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
         Apply();
+        Changed?.Invoke();
+    }
+
+    public static void SetShowFps(bool value)
+    {
+        ShowFps = value;
+        PlayerPrefs.SetInt(ShowFpsKey, value ? 1 : 0);
+        Changed?.Invoke();
+    }
+
+    public static void SetShowPing(bool value)
+    {
+        ShowPing = value;
+        PlayerPrefs.SetInt(ShowPingKey, value ? 1 : 0);
         Changed?.Invoke();
     }
 

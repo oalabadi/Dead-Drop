@@ -23,6 +23,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float crouchHeight = 1.0f;
     [SerializeField] private float crouchTransitionSpeed = 8f;
     [SerializeField] private Transform cameraRoot;
+    [Tooltip("How far the eyes drop / move forward when fully crouched (matches the crouch pose, so you don't see inside your own shirt).")]
+    [SerializeField] private float crouchCameraDrop = 0.29f;
+    [SerializeField] private float crouchCameraForward = 0.19f;
 
     private CharacterController controller;
     private InputAction moveAction;
@@ -30,9 +33,10 @@ public class PlayerMovement : MonoBehaviour
     private InputAction sprintAction;
     private InputAction crouchAction;
 
+    private PlayerStamina stamina;
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
-    private float standingCameraHeight;
+    private float standingCameraHeight, standingCameraZ;
     private bool isCrouching;
 
     public bool IsGrounded => controller.isGrounded;
@@ -51,7 +55,10 @@ public class PlayerMovement : MonoBehaviour
         crouchAction = map.FindAction("Crouch", true);
 
         if (cameraRoot != null)
+        {
             standingCameraHeight = cameraRoot.localPosition.y;
+            standingCameraZ = cameraRoot.localPosition.z;
+        }
     }
 
     // The input asset is shared by every player object in the scene, so it is only ever
@@ -71,13 +78,14 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateHorizontal()
     {
-        Vector2 input = PauseMenu.IsOpen ? Vector2.zero : moveAction.ReadValue<Vector2>();
+        Vector2 input = (PauseMenu.Blocked || DayScreens.SummaryVisible) ? Vector2.zero : moveAction.ReadValue<Vector2>();
         Vector3 wishDir = transform.right * input.x + transform.forward * input.y;
         if (wishDir.sqrMagnitude > 1f)
             wishDir.Normalize();
 
-        IsSprinting = sprintAction.IsPressed() && !isCrouching && input.y > 0.1f;
-        float speed = isCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
+        if (stamina == null) stamina = GetComponent<PlayerStamina>();
+        IsSprinting = sprintAction.IsPressed() && !isCrouching && input.y > 0.1f && (stamina == null || stamina.CanSprint);
+        float speed = isCrouching ? crouchSpeed : IsSprinting ? sprintSpeed * UpgradeManager.SprintMultiplier : walkSpeed;
 
         float accel = controller.isGrounded ? acceleration : acceleration * airControl;
         horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDir * speed, accel * speed * Time.deltaTime);
@@ -88,7 +96,7 @@ public class PlayerMovement : MonoBehaviour
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f; // keeps the controller pressed onto slopes and steps
 
-        if (controller.isGrounded && jumpAction.WasPressedThisFrame() && !isCrouching && !PauseMenu.IsOpen)
+        if (controller.isGrounded && jumpAction.WasPressedThisFrame() && !isCrouching && !PauseMenu.Blocked && !DayScreens.SummaryVisible)
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         verticalVelocity += gravity * Time.deltaTime;
@@ -96,7 +104,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        bool wantsCrouch = crouchAction.IsPressed() && !PauseMenu.IsOpen;
+        bool wantsCrouch = crouchAction.IsPressed() && !PauseMenu.Blocked;
         if (wantsCrouch)
             isCrouching = true;
         else if (isCrouching && HasHeadroom())
@@ -110,7 +118,9 @@ public class PlayerMovement : MonoBehaviour
         if (cameraRoot != null)
         {
             var camPos = cameraRoot.localPosition;
-            camPos.y = standingCameraHeight - (standingHeight - height);
+            float crouched = Mathf.Clamp01((standingHeight - height) / Mathf.Max(0.01f, standingHeight - crouchHeight));
+            camPos.y = standingCameraHeight - crouched * crouchCameraDrop;
+            camPos.z = standingCameraZ + crouched * crouchCameraForward;
             cameraRoot.localPosition = camPos;
         }
     }
@@ -178,6 +188,7 @@ public class PlayerMovement : MonoBehaviour
         {
             var camPos = cameraRoot.localPosition;
             camPos.y = standingCameraHeight;
+            camPos.z = standingCameraZ;
             cameraRoot.localPosition = camPos;
         }
     }

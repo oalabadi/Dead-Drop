@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DawnSky
+  m_Shader: {fileID: 4800000, guid: 1070938f1385b3e4a808fbbaf5046e33, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _SUNDISK_HIGH_QUALITY
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AtmosphereThickness: 2.1
+    - _Exposure: 0.95
+    - _HorizonSharpness: 6
+    - _MidHeight: 0.22
+    - _SunDisk: 2
+    - _SunGlow: 1.4
+    - _SunSideWarmth: 0.8
+    - _SunSize: 0.07
+    - _SunSizeConvergence: 2.2
+    m_Colors:
+    - _GroundColor: {r: 0.16, g: 0.13, b: 0.12, a: 1}
+    - _HorizonColor: {r: 0.97999996, g: 0.54999995, b: 0.31999996, a: 1}
+    - _MidColor: {r: 0.41999996, g: 0.32999998, b: 0.52, a: 1}
+    - _SkyTint: {r: 0.62, g: 0.38, b: 0.55, a: 1}
+    - _SunColor: {r: 1, g: 0.82, b: 0.54999995, a: 1}
+    - _SunDir: {r: 0.3398216, g: 0.11320321, b: 0.93365216, a: 0}
+    - _SunGlowColor: {r: 1, g: 0.5, b: 0.24999997, a: 1}
+    - _TopColor: {r: 0.09999997, g: 0.13999996, b: 0.31999996, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

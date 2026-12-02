@@ -48,8 +48,34 @@ public class OpenDoor : NetworkBehaviour
             open.Value = value;
     }
 
+    [Header("Prompt")]
+    [Tooltip("Shown on the door's Interactable while closed / open.")]
+    [SerializeField] private string openText = "OPEN";
+    [SerializeField] private string closeText = "CLOSE";
+    private Interactable prompt;
+    private bool promptSearched;
+
     private void LateUpdate()
     {
+        // OPEN while shut, CLOSE while open.
+        if (!promptSearched)
+        {
+            promptSearched = true;
+            prompt = GetComponent<Interactable>();
+            if (prompt == null) prompt = GetComponentInChildren<Interactable>();
+            // "OPEN HOOD" -> "CLOSE HOOD", "OPEN GATE" -> "CLOSE GATE"...
+            if (prompt != null && prompt.PromptText.StartsWith("OPEN"))
+            {
+                openText = prompt.PromptText;
+                closeText = "CLOSE" + openText.Substring(4);
+            }
+        }
+        if (prompt != null && IsSpawned)
+        {
+            string want = isOpen ? closeText : openText;
+            if (prompt.PromptText != want) prompt.PromptText = want;
+        }
+
         float t = smooth * Time.deltaTime;
 
         if (isRotating)

@@ -100,14 +100,19 @@ public class VanFuelEmergency : NetworkBehaviour
     }
 
     // Host. Also callable for testing.
-    public void Explode()
+    public void Explode() => Explode(null);
+
+    // Host. Blows the van up (also used by the quota highway) and ends the run.
+    public void Explode(string reason)
     {
         if (!IsServer || exploded.Value) return;
         counting.Value = false;
         exploded.Value = true;
         van.Blast(blastSpeed);
         if (GameState.Instance != null)
-            GameState.Instance.EndGame(gameOverReason);
+            GameState.Instance.EndGame(string.IsNullOrEmpty(reason) ? gameOverReason : reason);
+        // Anyone in or near the van goes with it.
+        PlayerHealth.Explosion(van.transform.position + Vector3.up, 7f, 16f, 16f);
     }
 
     private void OnExplodedChanged(bool before, bool now)

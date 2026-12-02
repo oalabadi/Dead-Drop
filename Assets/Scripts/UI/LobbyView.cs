@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using TMPro;
 using UnityEngine;
 
 // Main menu: shows everyone in the lobby as a character standing next to the van, each with
@@ -36,6 +37,7 @@ public class LobbyView : MonoBehaviour
                     shownCostume[m.ClientId] = int.MinValue;
                 }
                 body.transform.SetPositionAndRotation(standPoints[i].position, standPoints[i].rotation);
+                ShowName(body, m.Name.ToString(), m.ClientId == nm.LocalClientId, m.Ping);
                 if (shownCostume[m.ClientId] != m.Costume)
                 {
                     ApplyCostume(body, m.Costume);
@@ -53,6 +55,54 @@ public class LobbyView : MonoBehaviour
             shown.Remove(id);
             shownCostume.Remove(id);
         }
+    }
+
+    [SerializeField] private float nameHeight = 2.1f;
+
+    // Name above the character; your own is yellow fading to orange.
+    private void ShowName(GameObject body, string name, bool mine, int ping)
+    {
+        var t = body.transform.Find("Name Tag");
+        TextMeshPro label;
+        if (t == null)
+        {
+            var go = new GameObject("Name Tag");
+            go.transform.SetParent(body.transform, false);
+            go.transform.localPosition = Vector3.up * nameHeight;
+            label = go.AddComponent<TextMeshPro>();
+            label.fontSize = 2.2f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
+            label.fontStyle = FontStyles.Bold;
+        }
+        else label = t.GetComponent<TextMeshPro>();
+        if (label.text != name) label.text = name;
+        label.enableVertexGradient = mine;
+        label.color = Color.white;
+        if (mine) label.colorGradient = new VertexGradient(new Color(1f, 0.92f, 0.3f), new Color(1f, 0.92f, 0.3f), new Color(1f, 0.55f, 0.12f), new Color(1f, 0.55f, 0.12f));
+        var cam = Camera.main;
+        if (cam != null) label.transform.rotation = Quaternion.LookRotation(label.transform.position - cam.transform.position);
+
+        // Ping under the name (the host is 0ms).
+        var pt = body.transform.Find("Ping Tag");
+        TextMeshPro pingLabel;
+        if (pt == null)
+        {
+            var pgo = new GameObject("Ping Tag");
+            pgo.transform.SetParent(body.transform, false);
+            pgo.transform.localPosition = Vector3.up * (nameHeight - 0.3f);
+            pingLabel = pgo.AddComponent<TextMeshPro>();
+            pingLabel.fontSize = 1.4f;
+            pingLabel.alignment = TextAlignmentOptions.Center;
+            pingLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            pingLabel.rectTransform.sizeDelta = new Vector2(3f, 0.4f);
+            pingLabel.color = new Color(0.6f, 1f, 0.6f);
+        }
+        else pingLabel = pt.GetComponent<TextMeshPro>();
+        string ms = ping + "ms";
+        if (pingLabel.text != ms) pingLabel.text = ms;
+        pingLabel.transform.rotation = label.transform.rotation;
     }
 
     // Placeholder: costumes come later. -1 = the default worker look.

@@ -222,8 +222,12 @@ MonoBehaviour:
   size: {x: 0.34000006, y: 0.525, z: 0.16300003}
   snapToShelfOnStart: 1
   interactable: {fileID: 4412938301867598046}
-  holdDistance: 0.65
-  holdDrop: 0.25
+  holdDistance: 0.32
+  holdDrop: 0.14
+  toolHold: 0
+  heldOffset: {x: 0.22, y: -0.25, z: 0.45}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldYaw: -90
   sendRate: 15
   smoothing: 20
 --- !u!114 &8418906748795718311
@@ -270,5 +274,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  holdTime: 0
   needsItemInHands: 0
   neededItem: 1
+  needsOpen: {fileID: 0}

@@ -39,7 +39,7 @@ public class GameSession : MonoBehaviour
 
     private void OnSceneEvent(SceneEvent e)
     {
-        bool game = e.SceneName == GameLaunch.GameScene;
+        bool game = GameLaunch.IsGameScene(e.SceneName);
 
         // Loading screen on every machine while the group moves into the game.
         if (e.SceneEventType == SceneEventType.Load && game && e.ClientId == nm.LocalClientId)
@@ -56,7 +56,7 @@ public class GameSession : MonoBehaviour
                 SpawnPlayer(id);
         }
         else if (e.SceneEventType == SceneEventType.SynchronizeComplete &&
-                 UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameLaunch.GameScene)
+                 GameLaunch.IsGameScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name))
         {
             SpawnPlayer(e.ClientId);   // joined while the game was already running
         }
@@ -69,6 +69,7 @@ public class GameSession : MonoBehaviour
         var prefab = nm.NetworkConfig.PlayerPrefab;
         if (prefab == null) return;
         var player = Instantiate(prefab).GetComponent<NetworkObject>();
-        player.SpawnAsPlayerObject(clientId, true);
+        // Not destroyed with the scene: players ride along when the team moves to another map.
+        player.SpawnAsPlayerObject(clientId, false);
     }
 }

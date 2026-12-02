@@ -19,6 +19,7 @@ public class GearShifter : MonoBehaviour
     [Header("Stick")]
     [SerializeField] private Transform stick;
     [SerializeField] private Collider knobCollider;
+    public Transform Knob => knobCollider != null ? knobCollider.transform : transform;
     [SerializeField] private GameObject knobOutline;
 
     [Header("Gate (where the stick sits for each position)")]

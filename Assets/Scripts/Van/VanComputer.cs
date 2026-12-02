@@ -10,6 +10,7 @@ using UnityEngine.UI;
 // Deliveries: click one to open its page, then ACCEPT DELIVERY (or the back arrow).
 // While a delivery is running: timer, PRINT MAP and ABANDON.
 // Everyone sees the screen; only whoever sits in the controller chair can click it.
+[DefaultExecutionOrder(250)]   // cursor clicks after the seat has placed the camera
 public class VanComputer : MonoBehaviour
 {
     [Serializable]
@@ -25,6 +26,20 @@ public class VanComputer : MonoBehaviour
     }
 
     [Serializable]
+    public class UpgradeRow
+    {
+        public TMP_Text name;
+        [Tooltip("\"TIER 2 / 5\"")]
+        public TMP_Text tier;
+        [Tooltip("Now: ... / Next: ...")]
+        public TMP_Text effect;
+        public Button buy;
+        public TMP_Text buyLabel;
+        [Tooltip("Optional: one small box per tier, lit up when owned.")]
+        public Image[] pips;
+    }
+
+    [Serializable]
     public class ShopCard
     {
         public Image photo;
@@ -34,7 +49,7 @@ public class VanComputer : MonoBehaviour
         public Button buy;
     }
 
-    private enum Tab { Deliveries, Shop }
+    private enum Tab { Deliveries, Shop, Upgrades }
 
     [SerializeField] private VanSeat controllerSeat;
     [SerializeField] private GraphicRaycaster raycaster;
@@ -46,6 +61,7 @@ public class VanComputer : MonoBehaviour
     [Header("Tabs")]
     [SerializeField] private Button deliveriesTab;
     [SerializeField] private Button shopTab;
+    [SerializeField] private Button upgradesTab;
 
     [Header("Delivery list")]
     [SerializeField] private GameObject jobsPanel;
@@ -77,6 +93,12 @@ public class VanComputer : MonoBehaviour
     [SerializeField] private GameObject shopPanel;
     [SerializeField] private ShopCard[] shopCards;
 
+    [Header("Upgrades (rows in order: Fuel, Storage, Radar, Stamina, Health)")]
+    [SerializeField] private GameObject upgradesPanel;
+    [SerializeField] private UpgradeRow[] upgradeRows;
+    [SerializeField] private Color pipOn = new Color(0.45f, 0.95f, 0.5f);
+    [SerializeField] private Color pipOff = new Color(0.1f, 0.2f, 0.11f);
+
     [Header("Look")]
     [SerializeField] private Color buttonColor = new Color(0.06f, 0.13f, 0.07f);
     [SerializeField] private Color hoverColor = new Color(0.14f, 0.32f, 0.16f);
@@ -107,6 +129,15 @@ public class VanComputer : MonoBehaviour
         Listen(printMapButton, () => { if (MissionManager.Instance != null) MissionManager.Instance.PrintMap(); });
         Listen(deliveriesTab, () => { tab = Tab.Deliveries; Refresh(); RepaintTabs(); });
         Listen(shopTab, () => { tab = Tab.Shop; Refresh(); RepaintTabs(); });
+        Listen(upgradesTab, () => { tab = Tab.Upgrades; Refresh(); RepaintTabs(); });
+        if (upgradeRows != null)
+        {
+            for (int i = 0; i < upgradeRows.Length; i++)
+            {
+                var track = (UpgradeManager.Track)i;
+                Listen(upgradeRows[i].buy, () => { if (UpgradeManager.Instance != null) UpgradeManager.Instance.Buy(track); });
+            }
+        }
         if (shopCards != null)
         {
             for (int i = 0; i < shopCards.Length; i++)
@@ -131,8 +162,11 @@ public class VanComputer : MonoBehaviour
             nextRefresh = Time.unscaledTime + 1f / refreshRate;
             Refresh();
         }
-        HandleCursor();
     }
+
+    // After the seat has moved the camera with the van this frame: otherwise, with the van moving,
+    // the click ray comes from last frame's eye position and misses the buttons.
+    private void LateUpdate() => HandleCursor();
 
     private void Refresh()
     {
@@ -141,26 +175,62 @@ public class VanComputer : MonoBehaviour
         var shop = ShopManager.Instance;
         bool online = missions != null && missions.IsSpawned;
 
-        moneyText.text = game != null && game.IsSpawned ? GameState.FormatMoney(game.Money) : "";
+        // Money and today's quota (profit made since leaving the factory / needed).
+        moneyText.text = game != null && game.IsSpawned
+            ? GameState.FormatMoney(game.Money) + "   <size=70%><color=" + (game.QuotaMet ? "#6BE36B" : "#FFC24A") + ">QUOTA " + GameState.FormatMoney(game.QuotaProgress) + " / " + GameState.FormatMoney(game.Quota) + "</color></size>"
+            : "";
         if (!online) footerText.text = "NO SIGNAL";
         else if (tab == Tab.Shop) footerText.text = shop != null && shop.IsSpawned ? shop.LastMessage : "";
+        else if (tab == Tab.Upgrades) footerText.text = UpgradeManager.Instance != null && UpgradeManager.Instance.IsSpawned ? UpgradeManager.Instance.LastMessage : "";
         else footerText.text = missions.LastMessage;
 
         bool busy = online && missions.HasActive;
         bool shopOpen = online && tab == Tab.Shop;
-        bool pageOpen = online && !shopOpen && !busy && openOfferId != 0 && FindOffer(missions, openOfferId, out _);
+        bool upgradesOpen = online && tab == Tab.Upgrades;
+        bool menuTab = shopOpen || upgradesOpen;   // a tab that replaces the delivery screens
+        bool pageOpen = online && !menuTab && !busy && openOfferId != 0 && FindOffer(missions, openOfferId, out _);
         if (!pageOpen) openOfferId = 0;
 
         Show(shopPanel, shopOpen);
-        Show(activePanel, online && !shopOpen && busy);
+        Show(upgradesPanel, upgradesOpen);
+        // Deliveries can only be loaded once the van is out of the factory.
+        bool factoryLock = online && !menuTab && !busy && VanController.InFactory;
+        if (factoryLock) { pageOpen = false; openOfferId = 0; }
+        ShowFactoryNotice(factoryLock);
+        Show(activePanel, online && !menuTab && busy);
         Show(deliveryPage, pageOpen);
-        Show(jobsPanel, online && !shopOpen && !busy && !pageOpen);
+        Show(jobsPanel, online && !menuTab && !busy && !pageOpen && !factoryLock);
         if (printedMap != null) printedMap.SetActive(busy && missions.MapPrinted);
 
         if (shopOpen) RefreshShop(shop);
+        else if (upgradesOpen) RefreshUpgrades(UpgradeManager.Instance);
         else if (busy) RefreshActive(missions);
         else if (pageOpen) RefreshPage(missions);
-        else if (online) RefreshList(missions);
+        else if (online && !factoryLock) RefreshList(missions);
+    }
+
+    private TMP_Text factoryNotice;
+
+    private void ShowFactoryNotice(bool show)
+    {
+        if (factoryNotice == null)
+        {
+            if (!show || jobsPanel == null) return;
+            var go = new GameObject("Factory Notice", typeof(RectTransform));
+            var r = (RectTransform)go.transform;
+            var src = (RectTransform)jobsPanel.transform;
+            r.SetParent(src.parent, false);
+            r.anchorMin = src.anchorMin; r.anchorMax = src.anchorMax; r.pivot = src.pivot;
+            r.anchoredPosition = src.anchoredPosition; r.sizeDelta = src.sizeDelta;
+            r.localRotation = Quaternion.identity; r.localScale = Vector3.one;
+            factoryNotice = go.AddComponent<TextMeshProUGUI>();
+            var like = activeTitle != null ? activeTitle : footerText;
+            if (like != null) { factoryNotice.font = like.font; factoryNotice.color = like.color; factoryNotice.fontSize = like.fontSize; }
+            factoryNotice.alignment = TextAlignmentOptions.Center;
+            factoryNotice.raycastTarget = false;
+            factoryNotice.text = "EXIT THE FACTORY TO LOAD DELIVERIES";
+        }
+        if (factoryNotice.gameObject.activeSelf != show) factoryNotice.gameObject.SetActive(show);
     }
 
     private void RefreshList(MissionManager missions)
@@ -196,7 +266,10 @@ public class VanComputer : MonoBehaviour
     {
         var m = missions.Active;
         activeTitle.text = "HOUSE " + m.House + "  -  " + m.TypeName;
-        activeDetails.text = "Packages: " + m.PackagesText + "\nDistance: " + m.DistanceText + "\nDifficulty: " + m.DifficultyText;
+        string progress = m.Type == MissionType.Deliver
+            ? "\nOn the drop pad: " + missions.DoneCount + "/" + m.PackageCount
+            : "\nThe box is on the drop pad: put it on a shelf";
+        activeDetails.text = "Packages: " + m.PackagesText + "\nDistance: " + m.DistanceText + "\nDifficulty: " + m.DifficultyText + progress;
         activeTimer.text = MissionData.Clock(missions.TimeLeft);
         activeReward.text = "Pays " + GameState.FormatMoney(m.Reward);
         abandonLabel.text = "ABANDON (-" + GameState.FormatMoney(missions.PenaltyFor(m)) + ")";
@@ -215,7 +288,9 @@ public class VanComputer : MonoBehaviour
             var item = shop.Items[i];
             card.name.text = item.name.ToUpperInvariant();
             int owned = shop.Owned(i);
-            card.price.text = GameState.FormatMoney(item.price) + (owned > 0 ? "   owned " + owned : "");
+            card.price.text = GameState.FormatMoney(shop.Price(i))
+                + (item.maxOwned > 0 && owned >= item.maxOwned ? "   owned" : "")
+                + (VanController.InFactory ? "" : "  <size=70%><color=#FFC24A>+" + Mathf.RoundToInt(shop.AwayFee * 100f) + "%</color></size>");
             bool hasPhoto = item.photo != null;
             if (card.photo != null)
             {
@@ -223,6 +298,34 @@ public class VanComputer : MonoBehaviour
                 card.photo.enabled = hasPhoto;
             }
             if (card.photoPlaceholder != null) card.photoPlaceholder.SetActive(!hasPhoto);
+        }
+    }
+
+    private void RefreshUpgrades(UpgradeManager up)
+    {
+        if (upgradeRows == null || up == null || !up.IsSpawned) return;
+        var game = GameState.Instance;
+        for (int i = 0; i < upgradeRows.Length && i < UpgradeManager.TrackCount; i++)
+        {
+            var row = upgradeRows[i];
+            var t = (UpgradeManager.Track)i;
+            var info = up.Get(t);
+            int tier = up.Tier(t);
+            bool maxed = up.IsMaxed(t);
+            int price = up.NextPrice(t);
+
+            if (row.name != null) row.name.text = info.name.ToUpperInvariant();
+            if (row.tier != null) row.tier.text = "TIER " + tier + " / " + info.MaxTier;
+            if (row.effect != null && row.effect.gameObject.activeSelf) row.effect.gameObject.SetActive(false);   // no now / next text
+            if (row.buyLabel != null) row.buyLabel.text = maxed ? "MAXED" : "BUY  " + GameState.FormatMoney(price);
+            if (row.buy != null) row.buy.interactable = !maxed && game != null && game.Money >= price;
+            if (row.pips != null)
+                for (int p = 0; p < row.pips.Length; p++)
+                    if (row.pips[p] != null)
+                    {
+                        row.pips[p].gameObject.SetActive(p < info.MaxTier);   // one box per tier
+                        row.pips[p].color = p < tier ? pipOn : pipOff;
+                    }
         }
     }
 
@@ -277,11 +380,11 @@ public class VanComputer : MonoBehaviour
     }
 
     private Color BaseColor(Button b) =>
-        (b == deliveriesTab && tab == Tab.Deliveries) || (b == shopTab && tab == Tab.Shop) ? selectedTabColor : buttonColor;
+        (b == deliveriesTab && tab == Tab.Deliveries) || (b == shopTab && tab == Tab.Shop) || (b == upgradesTab && tab == Tab.Upgrades) ? selectedTabColor : buttonColor;
 
     private void RepaintTabs()
     {
-        foreach (var b in new[] { deliveriesTab, shopTab })
+        foreach (var b in new[] { deliveriesTab, shopTab, upgradesTab })
         {
             if (b != null && b.targetGraphic is Image img && b != hovered)
                 img.color = BaseColor(b);

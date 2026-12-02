@@ -222,8 +222,11 @@ MonoBehaviour:
   size: {x: 0.28, y: 0.3, z: 0.42}
   snapToShelfOnStart: 1
   interactable: {fileID: 5085185713388087779}
-  holdDistance: 0.65
-  holdDrop: 0.25
+  holdDistance: 0.2
+  holdDrop: 0.2
+  toolHold: 0
+  heldOffset: {x: 0.22, y: -0.25, z: 0.45}
+  heldEuler: {x: 0, y: 0, z: 0}
   sendRate: 15
   smoothing: 20
 --- !u!114 &5398555822468478212
@@ -257,7 +260,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8d416d0f025abf4199e477f8576f440, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interactable
-  promptText: PICK UP
+  promptText: PICK UP MEDIUM PACKAGE
   canInteract: 1
   onInteract:
     m_PersistentCalls:
@@ -274,6 +277,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  holdTime: 0
   needsItemInHands: 0
   neededItem: 1
 --- !u!1 &1624794157658251119

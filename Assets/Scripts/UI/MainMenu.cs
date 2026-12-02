@@ -27,6 +27,8 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button hostButton;
     [SerializeField] private Button joinButton;
     [SerializeField] private TMP_InputField addressField;
+    [Tooltip("NAME box next to JOIN: what the others see above your head.")]
+    [SerializeField] private TMP_InputField nameField;
     [Tooltip("Small line under JOIN for 'Couldn't connect' etc.")]
     [SerializeField] private TMP_Text statusText;
 
@@ -47,6 +49,8 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private TMP_Text lobbyPlayers;
     [SerializeField] private Button lobbyStart;
     [SerializeField] private TMP_Text lobbyWaiting;
+    [Tooltip("Change your name while waiting; everyone sees it as you type.")]
+    [SerializeField] private TMP_InputField lobbyNameField;
 
     [Header("Costumes")]
     [SerializeField] private CanvasGroup customizePage;
@@ -78,7 +82,26 @@ public class MainMenu : MonoBehaviour
         settingsButton.onClick.AddListener(() => Open(Page.Settings));
         exitButton.onClick.AddListener(Exit);
         hostButton.onClick.AddListener(() => Open(Page.Slots));
-        joinButton.onClick.AddListener(() => GameLaunch.Join(addressField != null ? addressField.text : ""));
+        joinButton.onClick.AddListener(() => { SaveName(); GameLaunch.Join(addressField != null ? addressField.text : ""); });
+        hostButton.onClick.AddListener(SaveName);
+        if (nameField != null)
+        {
+            nameField.characterLimit = PlayerName.MaxLength;
+            nameField.text = PlayerName.Get();
+            nameField.onEndEdit.AddListener(_ => SaveName());
+        }
+        if (lobbyNameField != null)
+        {
+            lobbyNameField.characterLimit = PlayerName.MaxLength;
+            lobbyNameField.text = PlayerName.Get();
+            // Every key press: saved here and sent to the others, so their view updates live.
+            lobbyNameField.onValueChanged.AddListener(text =>
+            {
+                PlayerName.Set(text);
+                if (nameField != null && nameField.text != text) nameField.SetTextWithoutNotify(text);
+                if (LobbyState.Instance != null) LobbyState.Instance.SetMyName(text);
+            });
+        }
         if (costumeShopButton != null) costumeShopButton.onClick.AddListener(() => Open(Page.CostumeShop));
         foreach (var b in backButtons)
             if (b != null) b.onClick.AddListener(Back);
@@ -242,9 +265,15 @@ public class MainMenu : MonoBehaviour
         if (lobbyPlayers != null) lobbyPlayers.text = "PLAYERS   " + count + " / " + GameLaunch.MaxPlayers;
         if (lobbyStart != null) lobbyStart.gameObject.SetActive(host);
         if (lobbyWaiting != null) lobbyWaiting.gameObject.SetActive(!host);
+        if (lobbyNameField != null && !lobbyNameField.isFocused && lobbyNameField.text != PlayerName.Get()) lobbyNameField.SetTextWithoutNotify(PlayerName.Get());
     }
 
     private float errorShownAt = -1f;
+
+    private void SaveName()
+    {
+        if (nameField != null) PlayerName.Set(nameField.text);   // empty = back to "Player N"
+    }
 
     private static void Animate(CanvasGroup g, bool shown, float k)
     {

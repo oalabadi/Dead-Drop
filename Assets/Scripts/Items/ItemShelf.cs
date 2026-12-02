@@ -7,7 +7,8 @@ using UnityEngine;
 // the clearance (the board above).
 public class ItemShelf : MonoBehaviour
 {
-    public enum Accepts { Packages, FuelCans, Anything }
+    // SmallItems: flashlights, pistols, ammo, food. Tools: axes and shovels (the wall hangers).
+    public enum Accepts { Packages, FuelCans, Anything, Maps, SmallItems, Tools }
 
     public static readonly List<ItemShelf> All = new List<ItemShelf>();
 
@@ -19,14 +20,38 @@ public class ItemShelf : MonoBehaviour
     [Tooltip("Free height above the surface.")]
     [SerializeField] private float clearance = 0.46f;
     [SerializeField] private Accepts accepts = Accepts.Packages;
+    [Tooltip("Storage upgrade tier needed to use this shelf (0 = stock van).")]
+    [SerializeField] private int unlockTier;
+    [Tooltip("Shown while the shelf is locked (a strap, a net, a sign...). Optional.")]
+    [SerializeField] private GameObject lockedVisual;
+    [Tooltip("Wall hanger: the shelf's up points out of the wall, its Z points up. Each column is one hook; " +
+             "items hang from the top edge whatever their length.")]
+    [SerializeField] private bool hanger;
 
     public int Id => id;
+    public bool ForMaps => accepts == Accepts.Maps;
     public float Clearance => clearance;
     public int Columns => Mathf.Max(1, Mathf.FloorToInt(area.x / cellSize.x + 0.001f));
     public int Rows => Mathf.Max(1, Mathf.FloorToInt(area.y / cellSize.y + 0.001f));
+    public bool Unlocked => unlockTier <= UpgradeManager.StorageTier;
 
-    private void OnEnable() => All.Add(this);
-    private void OnDisable() => All.Remove(this);
+    private void OnEnable()
+    {
+        All.Add(this);
+        UpgradeManager.Changed += RefreshLock;
+        RefreshLock();
+    }
+
+    private void OnDisable()
+    {
+        All.Remove(this);
+        UpgradeManager.Changed -= RefreshLock;
+    }
+
+    private void RefreshLock()
+    {
+        if (lockedVisual != null) lockedVisual.SetActive(!Unlocked);
+    }
 
     public static ItemShelf Find(int shelfId)
     {
@@ -44,18 +69,27 @@ public class ItemShelf : MonoBehaviour
 
     public bool Takes(CarryItem item)
     {
-        if (item == null) return false;
+        if (item == null || !Unlocked) return false;
         if (accepts == Accepts.Anything) return true;
         if (accepts == Accepts.FuelCans) return item.Kind == ItemKind.FuelCan;
+        if (accepts == Accepts.Maps) return item.Kind == ItemKind.Map;
+        if (accepts == Accepts.Tools) return item.Kind == ItemKind.Axe || item.Kind == ItemKind.Shovel;
+        if (accepts == Accepts.SmallItems) return item.Kind == ItemKind.Flashlight || item.Kind == ItemKind.Pistol || item.Kind == ItemKind.Ammo || item.Kind == ItemKind.Food;
+        if (item.Kind == ItemKind.Map) return false;   // maps only go on the printer tray
         // Package shelves also hold the spare engine / gearbox crates.
-        return item.Kind == ItemKind.Package || item.Kind == ItemKind.EnginePart || item.Kind == ItemKind.GearboxPart;
+        return item.Kind == ItemKind.Package || item.Kind == ItemKind.EnginePart || item.Kind == ItemKind.GearboxPart || item.Kind == ItemKind.Reviver;
     }
 
     // Cells the item covers (x across, y along).
+    // "Rotated" stands the item up on its end (R while carrying): its length becomes its height.
+    public static float Height(CarryItem item, bool upright) => upright ? item.Size.z : item.Size.y;
+    public static float Length(CarryItem item, bool upright) => upright ? item.Size.y : item.Size.z;
+
     public Vector2Int Footprint(CarryItem item, bool rotated)
     {
-        float w = rotated ? item.Size.z : item.Size.x;
-        float l = rotated ? item.Size.x : item.Size.z;
+        if (hanger) return new Vector2Int(1, Rows);   // one hook, the whole height
+        float w = item.Size.x;
+        float l = Length(item, rotated);
         return new Vector2Int(Mathf.Max(1, Mathf.CeilToInt(w / cellSize.x - 0.02f)),
                               Mathf.Max(1, Mathf.CeilToInt(l / cellSize.y - 0.02f)));
     }
@@ -68,7 +102,8 @@ public class ItemShelf : MonoBehaviour
     public bool Fits(CarryItem item, int x, int z, bool rotated, CarryItem ignore, out float baseHeight)
     {
         baseHeight = 0f;
-        if (!Takes(item) || item.Size.y > clearance + 0.001f)
+        if (hanger) rotated = false;
+        if (!Takes(item) || Height(item, rotated) > clearance + 0.001f)
             return false;
 
         var fp = Footprint(item, rotated);
@@ -76,7 +111,7 @@ public class ItemShelf : MonoBehaviour
             return false;
 
         baseHeight = StackHeight(x, z, fp, item, ignore);
-        return baseHeight + item.Size.y <= clearance + 0.001f;
+        return baseHeight + Height(item, rotated) <= clearance + 0.001f;
     }
 
     // Top of the highest stowed item under this footprint (0 = the bare shelf).
@@ -88,7 +123,7 @@ public class ItemShelf : MonoBehaviour
             if (other == ignore || other == item || other.State != ItemState.Stowed || other.Spot.Shelf != id)
                 continue;
             if (Overlaps(x, z, fp, other))
-                top = Mathf.Max(top, other.Spot.Base + other.Size.y);
+                top = Mathf.Max(top, other.Spot.Base + Height(other, other.Spot.Rotated));
         }
         return top;
     }
@@ -98,7 +133,7 @@ public class ItemShelf : MonoBehaviour
     {
         var s = item.Spot;
         var fp = Footprint(item, s.Rotated);
-        float top = s.Base + item.Size.y - 0.01f;
+        float top = s.Base + Height(item, s.Rotated) - 0.01f;
         foreach (var other in CarryItem.All)
         {
             if (other == item || other.State != ItemState.Stowed || other.Spot.Shelf != id)
@@ -130,14 +165,21 @@ public class ItemShelf : MonoBehaviour
     public Vector3 LocalSpot(CarryItem item, int x, int z, bool rotated, float baseHeight)
     {
         var fp = Footprint(item, rotated);
+        if (hanger)   // hangs from the top edge
+            return new Vector3(-area.x * 0.5f + (x + 0.5f) * cellSize.x, baseHeight, area.y * 0.5f - item.Size.z * 0.5f);
         return new Vector3(-area.x * 0.5f + (x + fp.x * 0.5f) * cellSize.x, baseHeight,
                            -area.y * 0.5f + (z + fp.y * 0.5f) * cellSize.y);
     }
 
     public void WorldSpot(CarryItem item, int x, int z, bool rotated, float baseHeight, out Vector3 position, out Quaternion rotation)
     {
-        position = transform.TransformPoint(LocalSpot(item, x, z, rotated, baseHeight));
-        rotation = transform.rotation * (rotated ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity);
+        bool up = rotated && !hanger;
+        var local = LocalSpot(item, x, z, up, baseHeight);
+        // Stood up: tipped onto its back end. Its pivot (bottom centre) then sits half its length
+        // up and half its height along the shelf, so the box lands on the footprint.
+        if (up) local += new Vector3(0f, item.Size.z * 0.5f, item.Size.y * 0.5f);
+        position = transform.TransformPoint(local);
+        rotation = transform.rotation * (up ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity);
     }
 
     // Ray against the space above the shelf (local box from the surface up to the clearance).

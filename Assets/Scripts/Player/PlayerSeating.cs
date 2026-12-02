@@ -45,8 +45,25 @@ public class PlayerSeating : MonoBehaviour
             return;
         if (seat.IsDriver)
             SendDriving(default, force: true);
+        exitToRoom = false;
         seat.Leave();
     }
+
+    // Cab seats (driver / passenger) can step back into the van's room instead of outside,
+    // even with the door shut.
+    public bool CanGoToRoom => seat != null && seat.RoomPoint != null && Time.time - seatedAt > 0.3f;
+
+    public void GoToRoom()
+    {
+        if (!CanGoToRoom)
+            return;
+        if (seat.IsDriver)
+            SendDriving(default, force: true);
+        exitToRoom = true;
+        seat.Leave();
+    }
+
+    private bool exitToRoom;
 
     private void Awake()
     {
@@ -120,7 +137,9 @@ public class PlayerSeating : MonoBehaviour
         if (screenCursor != null)
             screenCursor.Hide();
 
-        var exit = seat.ExitPoint != null ? seat.ExitPoint.position : seat.SitPoint.position;
+        var exit = exitToRoom && seat.RoomPoint != null ? seat.RoomPoint.position
+                 : seat.ExitPoint != null ? seat.ExitPoint.position : seat.SitPoint.position;
+        exitToRoom = false;
         // Land on whatever is under the exit spot (the road outside, the van floor inside).
         if (Physics.Raycast(exit + Vector3.up * 1.2f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)
             && !hit.collider.transform.IsChildOf(transform))
@@ -169,6 +188,9 @@ public class PlayerSeating : MonoBehaviour
 
     private void Drive()
     {
+        // The van's controls get switched off when a new map loads: keep them on while driving.
+        // (They're value-type actions, so a key that's still held down counts straight away.)
+        if (!vehicleMap.enabled) vehicleMap.Enable();
         for (int i = 0; i < gears.Length; i++)
         {
             if (gears[i].WasPressedThisFrame())

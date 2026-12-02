@@ -11,10 +11,21 @@ public class GameSave
     public int version = 1;
     public string name = "Slot 1";
     public int day = 1;
-    public int money = 1000;
+    public int money = 250;
     public int deliveries;
+    public int deliveriesToday;
+    public int quota;   // today's profit quota (0 = not rolled yet)
     public double playSeconds;
     public int[] shopOwned = new int[0];
+    public int fuelTier;
+    public int storageTier;
+    public int radarTier;
+    public int staminaTier;
+    public int healthTier;
+    // The team's items (not packages, maps or the stock fuel cans), so they come back after a
+    // restart or when the game is loaded again. hasItems = this save has a list (older saves don't).
+    public bool hasItems;
+    public SavedItem[] items = new SavedItem[0];
     public long created;
     public long lastPlayed;
 
@@ -34,6 +45,7 @@ public class CostumeSave
 {
     public int version = 1;
     public int equipped = -1;            // -1 = default look
+    public int creditCents;              // personal credit earned at the end of each day (cents), for the shop
     public int[] owned = new int[0];
 }
 
@@ -172,4 +184,13 @@ public static class SaveSystem
         foreach (var p in parts) { Buffer.BlockCopy(p, 0, result, at, p.Length); at += p.Length; }
         return result;
     }
+}
+
+// One item the team owns: what it is, plus rounds (gun / ammo) and condition 0-1 (tools, parts).
+[Serializable]
+public class SavedItem
+{
+    public string kind;
+    public int rounds;
+    public float condition = 1f;
 }

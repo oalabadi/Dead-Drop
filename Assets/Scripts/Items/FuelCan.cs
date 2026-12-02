@@ -32,8 +32,8 @@ public class FuelCan : NetworkBehaviour
             return;
 
         var cap = van.GetComponentInChildren<FuelCap>();
-        var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(rpcParams.Receive.SenderClientId);
-        if (cap == null || player == null || Vector3.Distance(player.transform.position, cap.transform.position) > maxCapDistance)
+        var player = PlayerHealth.PlayerOf(rpcParams.Receive.SenderClientId);
+        if (cap == null || !cap.LidOpen || player == null || Vector3.Distance(player.transform.position, cap.transform.position) > maxCapDistance)
             return;
 
         van.AddFuel(liters);

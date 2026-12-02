@@ -22,6 +22,18 @@ public class Package : NetworkBehaviour
     [SerializeField] private bool logDamage;
 
     private readonly NetworkVariable<float> health = new NetworkVariable<float>(100f);
+    // Handed over at a house: stays on the pad, nobody can pick it up again.
+    private readonly NetworkVariable<bool> delivered = new NetworkVariable<bool>();
+    public bool Delivered => delivered.Value;
+
+    // Host.
+    public void MarkDelivered() { if (IsServer) delivered.Value = true; }
+
+    private Interactable interactable;
+    private void LateUpdate()
+    {
+        if (delivered.Value && interactable != null && interactable.CanInteract) interactable.CanInteract = false;
+    }
     private CarryItem item;
 
     public PackageSize Size => size;
@@ -30,7 +42,7 @@ public class Package : NetworkBehaviour
     public bool IsDamaged => health.Value < maxHealth - 0.5f;
     public CarryItem Item => item;
 
-    private void Awake() => item = GetComponent<CarryItem>();
+    private void Awake() { item = GetComponent<CarryItem>(); interactable = GetComponent<Interactable>(); }
 
     public override void OnNetworkSpawn()
     {
@@ -55,7 +67,7 @@ public class Package : NetworkBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!IsServer || item.State != ItemState.Loose) return;
+        if (!IsServer || item.State != ItemState.Loose || MapTravel.FadingHome || MapTravel.SummaryOpen) return;
         float speed = collision.relativeVelocity.magnitude;
         if (speed > impactThreshold)
         {

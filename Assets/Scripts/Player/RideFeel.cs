@@ -34,8 +34,16 @@ public class RideFeel : MonoBehaviour
             restPos = shakeTarget.localPosition;
             restRot = shakeTarget.localRotation;
         }
+        FindBlur();
+    }
+
+    // Each map has its own volume; look again after moving to another map.
+    private Volume volume;
+    private void FindBlur()
+    {
+        blur = null;
         // Use this camera's own copy of the scene's volume so the asset isn't changed.
-        var volume = FindFirstObjectByType<Volume>();
+        volume = FindFirstObjectByType<Volume>();
         if (volume != null && volume.isGlobal && volume.profile.TryGet(out blur))
             blur.active = true;
     }
@@ -49,6 +57,9 @@ public class RideFeel : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (volume == null && Time.frameCount % 30 == 0)
+            FindBlur();
+
         var van = VanRider.Local != null ? VanRider.Local.Van : null;
         float speed01 = van != null ? Mathf.Clamp01(van.SpeedKmh / fullSpeedKmh) : 0f;
         float rumble = van != null && van.EngineOn ? idleRumble : 0f;
@@ -59,7 +70,7 @@ public class RideFeel : MonoBehaviour
             float t = Time.time * shakeFrequency;
             var offset = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * 2f * shakeAmount * amount;
             float roll = (Mathf.PerlinNoise(t * 0.6f, 5.1f) - 0.5f) * 2f * shakeRoll * amount;
-            shakeTarget.SetLocalPositionAndRotation(restPos + offset, restRot * Quaternion.Euler(0f, 0f, roll));
+            shakeTarget.SetLocalPositionAndRotation(restPos + offset + HeadBob.Offset, restRot * Quaternion.Euler(0f, 0f, roll + HeadBob.Roll));
         }
 
         PlayerLook.ExtraFov = extraFov * speed01;

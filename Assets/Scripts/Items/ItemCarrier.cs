@@ -30,14 +30,18 @@ public class ItemCarrier : MonoBehaviour
     private MaterialPropertyBlock block;
 
     public CarryItem Carried { get; private set; }
-    // Holding a spare engine / gearbox crate: interact unpacks it.
-    public bool CanUnpack => Carried != null && Carried.TryGetComponent<SparePart>(out _);
-    public string UnpackText => CanUnpack ? "UNPACK " + Carried.GetComponent<SparePart>().PartName : "";
+    // Holding something usable (crate: UNPACK, food: EAT, ammo: LOAD GUN): interact uses it.
+    private ICarriedUse Usable => Carried != null ? Carried.GetComponent<ICarriedUse>() : null;
+    public bool CanUnpack => Usable != null && Usable.CanUse;
+    public string UnpackText => CanUnpack ? Usable.UseText : "";
 
     public void Unpack()
     {
-        if (CanUnpack) Carried.GetComponent<SparePart>().Unpack();
+        if (CanUnpack) Usable.Use();
     }
+
+    // Extra hint while holding something (e.g. the gun's ammo).
+    public string HeldHint => Carried != null && Carried.TryGetComponent<IHeldHint>(out var h) ? h.Hint : null;
     public bool IsCarrying => Carried != null;
     public bool AimingAtShelf => targetShelf != null;
     public bool CanPlace => targetShelf != null && targetFits;
@@ -63,13 +67,13 @@ public class ItemCarrier : MonoBehaviour
         Carried = FindCarried();
         targetShelf = null;
 
-        if (Carried == null || PauseMenu.IsOpen)
+        if (Carried == null || PauseMenu.Blocked)
         {
             ShowGhost(false);
             return;
         }
 
-        if (rotateAction.WasPressedThisFrame())
+        if (rotateAction.WasPressedThisFrame() && Carried.Kind != ItemKind.Pistol)   // R reloads the gun
             rotated = !rotated;
 
         if (dropAction.WasPressedThisFrame())

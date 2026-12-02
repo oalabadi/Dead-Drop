@@ -1286,6 +1286,7 @@ GameObject:
   - component: {fileID: 3736476015883211518}
   - component: {fileID: 7486480530361483245}
   - component: {fileID: 8081577269223014637}
+  - component: {fileID: 1611251865973196521}
   m_Layer: 0
   m_Name: EngineUnit
   m_TagString: Untagged
@@ -1401,8 +1402,11 @@ MonoBehaviour:
   size: {x: 0.7090001, y: 0.70508754, z: 0.7811136}
   snapToShelfOnStart: 0
   interactable: {fileID: 8081577269223014637}
-  holdDistance: 0.65
-  holdDrop: 0.25
+  holdDistance: 0.2
+  holdDrop: 0.2
+  toolHold: 0
+  heldOffset: {x: 0.22, y: -0.25, z: 0.45}
+  heldEuler: {x: 0, y: 0, z: 0}
   sendRate: 15
   smoothing: 20
 --- !u!114 &8081577269223014637
@@ -1434,8 +1438,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  holdTime: 0
   needsItemInHands: 0
   neededItem: 1
+--- !u!114 &1611251865973196521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4004217689404052755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dbd77b2560b1fd47a9000baf6291b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PartCondition
+  ShowTopMostFoldoutHeaderGroup: 1
+  abandonAfter: 60
 --- !u!1 &4276969130256459406
 GameObject:
   m_ObjectHideFlags: 0

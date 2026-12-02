@@ -69,7 +69,7 @@ public class PlayerLook : MonoBehaviour
 
     private void Update()
     {
-        bool menuOpen = PauseMenu.IsOpen;
+        bool menuOpen = PauseMenu.Blocked || DayScreens.SummaryVisible;
 
         UpdateZoom(!menuOpen && IsZoomHeld());
 
@@ -95,13 +95,33 @@ public class PlayerLook : MonoBehaviour
             sway = Vector2.Lerp(sway, Vector2.zero, swayReturn * Time.deltaTime);
             if (!menuOpen)
             {
-                transform.Rotate(0f, look.x, 0f, Space.Self);
+                // Seated: only the head turns (the body stays facing the seat's way).
+                var seat = PlayerSeating.Local != null && PlayerSeating.Local.IsSeated ? PlayerSeating.Local.Seat : null;
+                if (seat != null)
+                {
+                    float max = seat.MaxLookYaw > 0f ? seat.MaxLookYaw : 170f;
+                    HeadYaw = Mathf.Clamp(HeadYaw + look.x, -max, max);
+                }
+                else
+                    transform.Rotate(0f, look.x, 0f, Space.Self);
                 pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
             }
         }
 
-        cameraRoot.localRotation = Quaternion.Euler(pitch + sway.y, sway.x, 0f);
+        // Got up: the body turns to where the head was looking.
+        bool seatedNow = PlayerSeating.Local != null && PlayerSeating.Local.IsSeated;
+        if (!seatedNow && HeadYaw != 0f)
+        {
+            transform.Rotate(0f, HeadYaw, 0f, Space.Self);
+            HeadYaw = 0f;
+        }
+
+        cameraRoot.localRotation = Quaternion.Euler(pitch + sway.y, HeadYaw + sway.x, 0f);
     }
+
+    // Seated head turn (degrees, relative to the body) and the view's pitch, for the head bone.
+    public float HeadYaw { get; private set; }
+    public float Pitch => pitch;
 
     // Tilts the view up/down so the camera looks at a point (used when sitting at the computer).
     public void AimPitchAt(Vector3 worldPoint)
@@ -114,7 +134,11 @@ public class PlayerLook : MonoBehaviour
 
     private static bool IsZoomHeld()
     {
-        if (Mouse.current != null && Mouse.current.rightButton.isPressed)
+        // Holding a map: right mouse reads it instead of zooming.
+        var carried = ItemCarrier.Local != null ? ItemCarrier.Local.Carried : null;
+        if (carried != null && carried.Kind == ItemKind.Map) return false;
+        if (PlayerInteractor.RightClickTarget) return false;   // right click is for the thing you look at
+        if (GameInput.Find("Player/Aim").IsPressed())
             return true;
         return Gamepad.current != null && Gamepad.current.leftTrigger.isPressed;
     }

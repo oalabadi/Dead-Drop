@@ -16,7 +16,12 @@ using UnityEngine.SceneManagement;
 public static class GameLaunch
 {
     public const string MenuScene = "MainMenu";
-    public const string GameScene = "SampleScene";
+    // Where every game starts (and each day ends): the factory.
+    public const string GameScene = "Factory";
+    public const string ForestScene = "Forest";
+
+    // Scenes the team plays in (not the menu). Add new maps here.
+    public static bool IsGameScene(string scene) => scene == GameScene || scene == ForestScene;
     public const ushort Port = 7777;
     public const int MaxPlayers = 4;
 
@@ -77,6 +82,7 @@ public static class GameLaunch
         if (nm == null) return;
         nm.OnClientStopped -= OnStopped;
         nm.OnClientStopped += OnStopped;
+        PlayerName.ResetOrder();   // default names count from the host (Player 1)
         if (!nm.StartHost()) LastError = "Couldn't start the game";
     }
 
@@ -139,7 +145,52 @@ public static class GameLaunch
         {
             CurrentSave.lastPlayed = DateTime.UtcNow.Ticks;
             SaveSystem.Write(CurrentSlot, CurrentSave);
+            MarkDayStart();
         }
+        nm.SceneManager.LoadScene(GameScene, LoadSceneMode.Single);
+    }
+
+    // The save as it was when the current day started (for RESTART DAY).
+    private static string dayStartJson;
+
+    // Host: remember the save as it is now as the start of the day.
+    public static void MarkDayStart()
+    {
+        if (CurrentSave != null) dayStartJson = JsonUtility.ToJson(CurrentSave);
+    }
+
+    // Host: back to the factory at the start of this day (money, quota, items as they were then).
+    public static void RestartDay()
+    {
+        if (CurrentSlot >= 0 && !string.IsNullOrEmpty(dayStartJson))
+            SaveSystem.Write(CurrentSlot, JsonUtility.FromJson<GameSave>(dayStartJson));
+        RestartGame();
+    }
+
+    // Host: wipe this slot's progress and start again from day 1.
+    public static void RestartWholeGame()
+    {
+        if (CurrentSlot >= 0)
+        {
+            var old = CurrentSave;
+            var fresh = new GameSave { name = old != null ? old.name : "Slot " + (CurrentSlot + 1), created = old != null ? old.created : DateTime.UtcNow.Ticks, lastPlayed = DateTime.UtcNow.Ticks };
+            SaveSystem.Write(CurrentSlot, fresh);
+            dayStartJson = JsonUtility.ToJson(fresh);
+        }
+        RestartGame();
+    }
+
+    // Host, after a game over: start again from the last save (this day, at the factory).
+    // Everything spawned for the session (van, cargo, game manager, players) is thrown away; the
+    // factory scene then builds it all again and everyone gets a new body.
+    public static void RestartGame()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsServer || nm.SceneManager == null) return;
+        if (CurrentSlot >= 0 && SaveSystem.Peek(CurrentSlot, out var save) == SaveSystem.SlotState.Ok)
+            CurrentSave = save;
+        foreach (var no in new System.Collections.Generic.List<NetworkObject>(nm.SpawnManager.SpawnedObjectsList))
+            if (no != null && no.IsSpawned && !no.InScenePlaced) no.Despawn(true);
         nm.SceneManager.LoadScene(GameScene, LoadSceneMode.Single);
     }
 

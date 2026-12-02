@@ -1193,6 +1193,7 @@ GameObject:
   - component: {fileID: 9153414852431057932}
   - component: {fileID: 7346979580280709417}
   - component: {fileID: 5935613183157319310}
+  - component: {fileID: 7606804808539563752}
   m_Layer: 0
   m_Name: GearboxUnit
   m_TagString: Untagged
@@ -1308,8 +1309,11 @@ MonoBehaviour:
   size: {x: 0.50299996, y: 0.39022398, z: 0.41095448}
   snapToShelfOnStart: 0
   interactable: {fileID: 5935613183157319310}
-  holdDistance: 0.65
-  holdDrop: 0.25
+  holdDistance: 0.2
+  holdDrop: 0.2
+  toolHold: 0
+  heldOffset: {x: 0.22, y: -0.25, z: 0.45}
+  heldEuler: {x: 0, y: 0, z: 0}
   sendRate: 15
   smoothing: 20
 --- !u!114 &5935613183157319310
@@ -1341,8 +1345,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  holdTime: 0
   needsItemInHands: 0
   neededItem: 1
+--- !u!114 &7606804808539563752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1725193417889629991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dbd77b2560b1fd47a9000baf6291b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PartCondition
+  ShowTopMostFoldoutHeaderGroup: 1
+  abandonAfter: 60
 --- !u!1 &1821575120723573017
 GameObject:
   m_ObjectHideFlags: 0

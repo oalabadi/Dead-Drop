@@ -13,7 +13,7 @@ public class VanLights : MonoBehaviour
 
     private void LateUpdate()
     {
-        bool on = alwaysOn || (van != null && van.IsSpawned && van.EngineOn);
+        bool on = alwaysOn || (van != null && van.IsSpawned && van.EngineOn && van.HeadlightsOn);
         if (!first && on == shown) return;
         first = false;
         shown = on;

@@ -24,6 +24,13 @@ public class VanRider : NetworkBehaviour
     private Vector3 localPos;   // feet position in the van's space
     private float localYaw;     // facing relative to the van
     private bool wasSeated;
+    private Vector3 placedPos;
+    private Quaternion placedRot = Quaternion.identity;
+    private int placedFrame = -1;
+
+    [Tooltip("Getting out / falling off faster than this (m/s) hurts.")]
+    [SerializeField] private float safeExitSpeed = 4f;
+    [SerializeField] private float exitDamagePerMs = 6f;
 
     private Vector3 shownPos;
     private float shownYaw;
@@ -71,6 +78,11 @@ public class VanRider : NetworkBehaviour
         // physically is now, so walking collides with the van's real walls and floor.
         transform.SetPositionAndRotation(van.LocalToPhysics(localPos), Upright(van.PhysicsRotation, localYaw));
         Physics.SyncTransforms();
+        // Remember the van pose we placed against: on clients the van's transform is moved by the
+        // network later this frame, and measuring against the new pose dragged riders backwards.
+        placedPos = van.PhysicsPosition;
+        placedRot = van.PhysicsRotation;
+        placedFrame = Time.frameCount;
     }
 
     private void LateUpdate()
@@ -107,11 +119,20 @@ public class VanRider : NetworkBehaviour
 
             if (van != null)
             {
-                localPos = van.PhysicsToLocal(transform.position);
-                localYaw = Mathf.DeltaAngle(Yaw(van.PhysicsRotation), Yaw(transform.rotation));
+                bool placed = placedFrame == Time.frameCount;
+                var basePos = placed ? placedPos : van.PhysicsPosition;
+                var baseRot = placed ? placedRot : van.PhysicsRotation;
+                localPos = Quaternion.Inverse(baseRot) * (transform.position - basePos);
+                localYaw = Mathf.DeltaAngle(Yaw(baseRot), Yaw(transform.rotation));
 
                 if (!van.IsInside(localPos))
-                    van = null;   // stepped out, stay where we are
+                {
+                    // Stepped (or fell) out, stay where we are. Out of a moving van, that hurts.
+                    float speed = van.SpeedKmh / 3.6f;
+                    if (speed > safeExitSpeed && PlayerHealth.Local != null)
+                        PlayerHealth.Local.HurtFromVan((speed - safeExitSpeed) * exitDamagePerMs);
+                    van = null;
+                }
                 else
                     transform.SetPositionAndRotation(van.transform.TransformPoint(localPos), Upright(van.transform.rotation, localYaw));
             }
