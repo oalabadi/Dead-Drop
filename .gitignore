@@ -142,3 +142,8 @@ crashlytics-build.properties
 
 # Asset Store editor plugin (licensed, not redistributable)
 /Packages/com.merry-yellow.code-assist/
+
+# Screenshots from the editor tools and local Blender backups (kept on disk, not in git)
+/[Aa]ssets/[Ss]creenshots/
+/[Aa]ssets/[Ss]creenshots.meta
+/Blender/*_backup_*.blend

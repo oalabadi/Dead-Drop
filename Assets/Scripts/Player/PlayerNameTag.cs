@@ -17,6 +17,7 @@ public class PlayerNameTag : NetworkBehaviour
 
     private TextMeshPro label;
     private PlayerHealth health;
+    private GameObject micIcon;
 
     public string Name => playerName.Value.ToString();
 
@@ -48,6 +49,7 @@ public class PlayerNameTag : NetworkBehaviour
         label.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
         label.text = Name;
         playerName.OnValueChanged += (a, b) => { if (label != null) label.text = b.ToString(); };
+        micIcon = MicIcon.Make(label.transform, 0.36f);
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -64,5 +66,6 @@ public class PlayerNameTag : NetworkBehaviour
                     && (cam.transform.position - label.transform.position).sqrMagnitude < maxDistance * maxDistance;
         if (label.gameObject.activeSelf != show) label.gameObject.SetActive(show);
         if (show) label.transform.rotation = Quaternion.LookRotation(label.transform.position - cam.transform.position);
+        if (micIcon != null) MicIcon.Show(micIcon, show && VoiceChat.Instance != null && VoiceChat.Instance.IsSpeaking(OwnerClientId));
     }
 }

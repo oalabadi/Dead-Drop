@@ -36,6 +36,8 @@ public class PlayerAnimator : NetworkBehaviour
     private Vector3 lastPos;
     private bool lastInVan;
     private float speed;
+    public float Speed => speed;   // smoothed ground speed (m/s), riding in the van doesn't count
+    public bool Crouching => IsSpawned && crouching.Value;
 
     private void Awake()
     {

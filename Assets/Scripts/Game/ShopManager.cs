@@ -68,7 +68,20 @@ public class ShopManager : NetworkBehaviour
     private readonly NetworkVariable<FixedString128Bytes> lastMessage = new NetworkVariable<FixedString128Bytes>();
 
     public ShopItem[] Items => items;
-    public string LastMessage => lastMessage.Value.ToString();
+    // The line at the bottom of the computer screen. Gone 10 s after it was set (same for everyone).
+    public string LastMessage => IsSpawned && NetworkManager.ServerTime.Time - messageTime.Value <= MessageSeconds ? lastMessage.Value.ToString() : "";
+    private const double MessageSeconds = 10.0;
+    private readonly NetworkVariable<double> messageTime = new NetworkVariable<double>(-100.0);
+    // Host.
+    private string Message
+    {
+        set
+        {
+            if (value != null && value.Length > 120) value = value.Substring(0, 120);
+            lastMessage.Value = value;
+            messageTime.Value = NetworkManager.ServerTime.Time;
+        }
+    }
     public int Owned(int index) => owned != null && index >= 0 && index < owned.Count ? owned[index] : 0;
     public NetworkList<PickupOrder> Orders => orders;
 
@@ -109,6 +122,10 @@ public class ShopManager : NetworkBehaviour
 
     public float AwayFee => awayFee;
 
+    // A sound for everyone (Assets/Sounds/<name>).
+    [Rpc(SendTo.Everyone)]
+    private void SoundRpc(FixedString32Bytes name) => Sfx.Play2D(name.ToString(), 0.8f);
+
     public void Buy(int index)
     {
         if (IsSpawned) BuyRpc(index);
@@ -125,12 +142,12 @@ public class ShopManager : NetworkBehaviour
         int price = Price(index);
         if (item.maxOwned > 0 && owned[index] >= item.maxOwned)
         {
-            lastMessage.Value = item.maxOwned == 1 ? "You can only own one " + item.name.ToLower() : "Can't carry more of that";
+            Message = item.maxOwned == 1 ? "You can only own one " + item.name.ToLower() : "Can't carry more of that";
             return;
         }
         if (game == null || game.Money < price)
         {
-            lastMessage.Value = "Not enough money for the " + item.name.ToLower();
+            Message = "Not enough money for the " + item.name.ToLower();
             return;
         }
 
@@ -142,13 +159,14 @@ public class ShopManager : NetworkBehaviour
             // store after a while (how long isn't shown).
             bool atFactory = VanController.InFactory;
             orders.Add(new PickupOrder { Item = index, AtStore = !atFactory, ReadyAt = NetworkManager.ServerTime.Time + (atFactory ? 0f : storeDelay) });
-            lastMessage.Value = atFactory ? "Bought " + item.name + ": it's on the pickup platform"
+            Message = atFactory ? "Bought " + item.name + ": it's on the pickup platform"
                                           : "Bought " + item.name + ": pick it up at the store";
         }
         else
         {
-            lastMessage.Value = "Bought " + item.name + " (-" + GameState.FormatMoney(price) + ")";
+            Message = "Bought " + item.name + " (-" + GameState.FormatMoney(price) + ")";
         }
+        SoundRpc("Shop_Buy");
         game.SaveNow();
     }
 

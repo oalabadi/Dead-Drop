@@ -6,7 +6,7 @@ using UnityEngine;
 // the van's wear, so putting it back doesn't repair anything. Left lying outside the van, an old
 // part is cleared away after a while. While it lies on the ground a white "46%" floats above it.
 [RequireComponent(typeof(CarryItem))]
-public class PartCondition : NetworkBehaviour
+public class PartCondition : NetworkBehaviour, IHeldHint
 {
     [Tooltip("Seconds a part can lie around outside the van before it's gone (0 = never).")]
     [SerializeField] private float abandonAfter = 60f;
@@ -46,6 +46,7 @@ public class PartCondition : NetworkBehaviour
 
     private void LateUpdate()
     {
+        HandlePackKey();
         var cam = Camera.main;
         bool show = IsSpawned && item.State == ItemState.Loose && cam != null
                     && (cam.transform.position - transform.position).sqrMagnitude < labelRange * labelRange;
@@ -90,6 +91,48 @@ public class PartCondition : NetworkBehaviour
         return t;
     }
 
+
+    // ---- [R] PACK: put a part you're holding back into its crate (keeps its health) ----
+
+    [Tooltip("The crate this part packs into (SpareEngine / SpareGearbox prefab).")]
+    [SerializeField] private NetworkObject cratePrefab;
+    private UnityEngine.InputSystem.InputAction packAction;
+
+    // Held by me, and I'm not aiming at the spot in the van it fits into.
+    private bool CanPackNow
+    {
+        get
+        {
+            if (cratePrefab == null || !IsSpawned || item.State != ItemState.Carried || PauseMenu.Blocked) return false;
+            var carrier = ItemCarrier.Local;
+            if (carrier == null || carrier.Carried != item) return false;
+            var interactor = carrier.GetComponentInParent<PlayerHealth>() != null
+                ? carrier.GetComponentInParent<PlayerHealth>().GetComponentInChildren<PlayerInteractor>() : null;
+            var target = interactor != null ? interactor.Current : null;
+            if (target != null && target.GetComponentInParent<VanPartSlot>() != null) return false;
+            return true;
+        }
+    }
+
+    public string Hint => CanPackNow ? "[" + GameInput.Key("Player/Reload") + "] PACK" : null;
+
+    private void HandlePackKey()
+    {
+        if (packAction == null) packAction = GameInput.Find("Player/Reload");
+        if (packAction != null && packAction.WasPressedThisFrame() && CanPackNow) PackRpc();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void PackRpc(RpcParams rpcParams = default)
+    {
+        ulong sender = rpcParams.Receive.SenderClientId;
+        if (cratePrefab == null || item.State != ItemState.Carried || item.Carrier != sender) return;
+        var crate = Instantiate(cratePrefab, transform.position, transform.rotation);
+        crate.Spawn(false);
+        if (crate.TryGetComponent<SparePart>(out var spare)) spare.SetHealth01(health01.Value);
+        item.Despawn();
+        if (crate.TryGetComponent<CarryItem>(out var crateItem)) crateItem.GiveTo(sender);
+    }
     public override void OnDestroy()
     {
         if (label != null) Destroy(label.gameObject);

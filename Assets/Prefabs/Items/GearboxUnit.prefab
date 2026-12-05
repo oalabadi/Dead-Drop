@@ -1314,6 +1314,7 @@ MonoBehaviour:
   toolHold: 0
   heldOffset: {x: 0.22, y: -0.25, z: 0.45}
   heldEuler: {x: 0, y: 0, z: 0}
+  heldYaw: 0
   sendRate: 15
   smoothing: 20
 --- !u!114 &5935613183157319310
@@ -1346,8 +1347,10 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   holdTime: 0
+  rightClick: 0
   needsItemInHands: 0
   neededItem: 1
+  needsOpen: {fileID: 0}
 --- !u!114 &7606804808539563752
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1362,6 +1365,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PartCondition
   ShowTopMostFoldoutHeaderGroup: 1
   abandonAfter: 60
+  labelRange: 12
+  labelGap: 0.25
+  cratePrefab: {fileID: 1935807785040793536, guid: 8c80526429440e44abd49e581d09d52e, type: 3}
 --- !u!1 &1821575120723573017
 GameObject:
   m_ObjectHideFlags: 0

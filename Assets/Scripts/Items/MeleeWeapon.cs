@@ -10,8 +10,8 @@ public class MeleeWeapon : NetworkBehaviour, IHeldHint
 {
     [SerializeField] private float damage = 34f;
     [SerializeField] private float reach = 2.2f;
-    [SerializeField] private float swingTime = 0.32f;
-    [SerializeField] private float cooldown = 0.42f;
+    [SerializeField] private float swingTime = 0.42f;
+    [SerializeField] private float cooldown = 0.5f;
     [Tooltip("Where the hand holds it (the swing turns around this point).")]
     [SerializeField] private Transform grip;
     [Tooltip("How many swings it lasts before it breaks.")]
@@ -71,17 +71,37 @@ public class MeleeWeapon : NetworkBehaviour, IHeldHint
     [Tooltip("How far the hand slides across (to the left) during the cut, in metres.")]
     [SerializeField] private float swingSlide = 0.3f;
 
-    // The swing itself: a quick wind-up over the right shoulder, a fast diagonal slash down to the
-    // left, then an eased return.
+    // The swing itself: one smooth motion. A quick wind-up over the right shoulder, a fast diagonal
+    // slash down to the left that carries through, then it settles back into the hands.
+    private static AnimationCurve angleCurve, slideCurve;
+
+    private static void BuildCurves()
+    {
+        if (angleCurve != null) return;
+        angleCurve = Smooth(new Keyframe(0f, 0f), new Keyframe(0.2f, -42f), new Keyframe(0.36f, 15f),
+                            new Keyframe(0.5f, 96f), new Keyframe(0.62f, 104f), new Keyframe(0.82f, 30f), new Keyframe(1f, 0f));
+        slideCurve = Smooth(new Keyframe(0f, 0f), new Keyframe(0.2f, -0.08f), new Keyframe(0.5f, 0.95f),
+                            new Keyframe(0.62f, 1f), new Keyframe(1f, 0f));
+    }
+
+    private static AnimationCurve Smooth(params Keyframe[] keys)
+    {
+        var c = new AnimationCurve(keys);
+        for (int i = 0; i < keys.Length; i++) c.SmoothTangents(i, 0f);
+        // start and end at rest
+        var first = c.keys[0]; first.outTangent = 0f; c.MoveKey(0, first);
+        var last = c.keys[keys.Length - 1]; last.inTangent = 0f; c.MoveKey(keys.Length - 1, last);
+        return c;
+    }
+
     private void LateUpdate()
     {
         if (item == null || item.State != ItemState.Carried) return;
         float t = (Time.time - swingStart) / swingTime;
         if (t < 0f || t > 1f) return;
-        float angle, slide;
-        if (t < 0.22f) { angle = Mathf.Lerp(0f, -45f, EaseOut(t / 0.22f)); slide = 0f; }
-        else if (t < 0.55f) { float k = EaseInOut((t - 0.22f) / 0.33f); angle = Mathf.Lerp(-45f, 100f, k); slide = k; }
-        else { float k = EaseInOut((t - 0.55f) / 0.45f); angle = Mathf.Lerp(100f, 0f, k); slide = 1f - k; }
+        BuildCurves();
+        float angle = angleCurve.Evaluate(t);
+        float slide = slideCurve.Evaluate(t);
         var pivot = grip != null ? grip.position : transform.position;
         bool mine = Camera.main != null && item.IsCarriedByMe;
         var right = mine ? Camera.main.transform.right : transform.right;
@@ -89,11 +109,8 @@ public class MeleeWeapon : NetworkBehaviour, IHeldHint
         var up = mine ? Camera.main.transform.up : transform.up;
         var axis = Quaternion.AngleAxis(swingTilt, forward) * right;   // tilted: a diagonal cut
         transform.RotateAround(pivot, axis, angle);
-        transform.position += (-right * swingSlide - up * 0.1f) * slide;   // the hand travels across too
+        transform.position += (-right * swingSlide - up * 0.1f + forward * 0.06f) * slide;   // the hand travels across too
     }
-
-    private static float EaseOut(float x) => 1f - (1f - x) * (1f - x);
-    private static float EaseInOut(float x) => x * x * (3f - 2f * x);
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void HitRpc(Vector3 origin, Vector3 direction, RpcParams rpcParams = default)

@@ -46,7 +46,9 @@ public class CostumeSave
     public int version = 1;
     public int equipped = -1;            // -1 = default look
     public int creditCents;              // personal credit earned at the end of each day (cents), for the shop
-    public int[] owned = new int[0];
+    public int[] owned = new int[0];     // (old, unused)
+    public string outfit = "";           // what you wear (Outfit string: item + colours per slot)
+    public string[] ownedItems = new string[0];   // shop items bought (ids from the cosmetic catalog)
 }
 
 // Reads and writes the save files in the game's AppData folder.

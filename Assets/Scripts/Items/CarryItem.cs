@@ -604,9 +604,18 @@ public class CarryItem : NetworkBehaviour
             // Held against the chest: the near side of the box is 'holdDistance' in front of the eyes,
             // so the hands can grab its sides whatever its size (bigger boxes stick out further).
             centre = cam.transform.position + cam.transform.forward * (holdDistance + 0.5f * HeldSize.z) - cam.transform.up * (holdDrop + 0.45f * size.y);
-            // Looking down would pull it into your own body: keep it out in front, no lower than the waist.
             var flat = yaw * Vector3.forward;
             var feet = player.transform.position;
+            // Looking down: lift the box up in front of your chest, so it slides off the top of the
+            // screen and you can see the floor (and it never ends up inside your own legs).
+            float pitchDown = Vector3.Angle(flat, cam.transform.forward) * (cam.transform.forward.y < 0f ? 1f : -1f);
+            float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 24f, pitchDown));
+            if (lift > 0f)
+            {
+                var raised = cam.transform.position + flat * (0.42f + 0.5f * HeldSize.z) + Vector3.up * (0.12f - 0.5f * size.y);
+                centre = Vector3.Lerp(centre, raised, lift);
+            }
+            // Never pulled into your own body: out in front, no lower than the waist.
             float ahead = Vector3.Dot(centre - feet, flat);
             float need = 0.34f + 0.5f * HeldSize.z;
             if (ahead < need) centre += flat * (need - ahead);

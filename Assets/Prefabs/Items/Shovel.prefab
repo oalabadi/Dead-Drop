@@ -247,8 +247,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   damage: 20
   reach: 2.2
-  swingTime: 0.32
-  cooldown: 0.42
+  swingTime: 0.42
+  cooldown: 0.5
   grip: {fileID: 289608643623480278}
   swingsToBreak: 45
 --- !u!114 &2998004751392411380

@@ -8,7 +8,7 @@ using UnityEngine;
 // Deliver: drop the packages one at a time on the house's wooden drop pad (DeliveryHouse). Partial
 // drops count; SUBMIT at the drop sign with at least one box pays that share of the reward (less for
 // damaged boxes). Run out of time = red "TIMER RAN OUT" for everyone.
-// Return: a package waits on the pad; picking it up stops the clock, a van shelf finishes it (failing
+// Return: 2-3 packages wait on the pad; picking them all up stops the clock, van shelves finish it (failing
 // the job removes it). Jobs can't start at the factory.
 public class MissionManager : NetworkBehaviour
 {
@@ -56,9 +56,80 @@ public class MissionManager : NetworkBehaviour
     private readonly NetworkVariable<byte> doneMedium = new NetworkVariable<byte>();
     private readonly NetworkVariable<byte> doneLarge = new NetworkVariable<byte>();
     private float healthSum;            // host: condition of the boxes delivered so far
-    private CarryItem returnBox;        // host: the box waiting on the pad (Return jobs)
+    private readonly List<CarryItem> returnBoxes = new List<CarryItem>();   // host: the boxes waiting on the pad (Return jobs)
+    // Return jobs: boxes from the pad already on a van shelf.
+    private readonly NetworkVariable<byte> returnStowed = new NetworkVariable<byte>();
+    public int ReturnStowed => returnStowed.Value;
 
     public int DoneCount => doneSmall.Value + doneMedium.Value + doneLarge.Value;
+
+    // ---- what the van computer is showing (the controller drives it, everyone sees the same) ----
+    private readonly NetworkVariable<byte> screenTab = new NetworkVariable<byte>();
+    private readonly NetworkVariable<int> screenOffer = new NetworkVariable<int>();
+    public int ScreenTab => screenTab.Value;
+    public int ScreenOffer => screenOffer.Value;
+
+    public void SetScreen(int tab, int offerId)
+    {
+        if (IsSpawned) SetScreenRpc((byte)tab, offerId);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void SetScreenRpc(byte tab, int offerId, RpcParams rpcParams = default)
+    {
+        if (!IsController(rpcParams.Receive.SenderClientId)) return;
+        screenTab.Value = tab;
+        screenOffer.Value = offerId;
+    }
+
+    // ---- REFRESH on the deliveries list: a whole new board, a few times a day ----
+    [Tooltip("Board refreshes per day.")]
+    [SerializeField] private int refreshesPerDay = 2;
+    private readonly NetworkVariable<byte> refreshesLeft = new NetworkVariable<byte>(2);
+    private int refillDay = -1;
+    public int RefreshesLeft => refreshesLeft.Value;
+    public int RefreshesPerDay => refreshesPerDay;
+
+    public void RefreshBoard()
+    {
+        if (IsSpawned) RefreshBoardRpc();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void RefreshBoardRpc(RpcParams rpcParams = default)
+    {
+        if (hasActive.Value || refreshesLeft.Value == 0 || !IsController(rpcParams.Receive.SenderClientId)) return;
+
+        // Remember the old board so the new one is different: other houses, other box mixes.
+        var oldHouses = new HashSet<int>();
+        var oldMixes = new HashSet<int>();
+        foreach (var o in offers) { oldHouses.Add(o.House); oldMixes.Add(Mix(o)); }
+
+        offers.Clear();
+        avoidHouses = oldHouses;
+        var mixes = new HashSet<int>();
+        for (int n = 0; n < offerCount; n++)
+        {
+            MissionData best = default;
+            for (int tries = 0; tries < 40; tries++)
+            {
+                best = Generate();
+                int mix = Mix(best);
+                if (!oldMixes.Contains(mix) && !mixes.Contains(mix)) break;
+            }
+            mixes.Add(Mix(best));
+            offers.Add(best);
+        }
+        avoidHouses = null;
+        offersUseHouses = DeliveryHouse.All.Count > 0;
+        refreshesLeft.Value = (byte)(refreshesLeft.Value - 1);
+        screenOffer.Value = 0;
+        Message = "New deliveries loaded (" + refreshesLeft.Value + "/" + refreshesPerDay + " refreshes left today)";
+    }
+
+    // Type + box counts in one number (two offers with the same mix look the same to players).
+    private static int Mix(MissionData m) => (int)m.Type * 1000 + m.Small * 100 + m.Medium * 10 + m.Large;
+    private HashSet<int> avoidHouses;   // host: houses the new board shouldn't reuse
 
     public Vector2 PrintedAt => printedAt.Value;
     public string PrintedScene => printedScene.Value.ToString();
@@ -72,7 +143,20 @@ public class MissionManager : NetworkBehaviour
         : clockStopped.Value ? stoppedLeft.Value
         : System.Math.Max(0.0, deadline.Value - NetworkManager.ServerTime.Time);
     public bool ClockStopped => hasActive.Value && clockStopped.Value;
-    public string LastMessage => lastMessage.Value.ToString();
+    // The line at the bottom of the computer screen. Gone 10 s after it was set (same for everyone).
+    public string LastMessage => IsSpawned && NetworkManager.ServerTime.Time - messageTime.Value <= MessageSeconds ? lastMessage.Value.ToString() : "";
+    private const double MessageSeconds = 10.0;
+    private readonly NetworkVariable<double> messageTime = new NetworkVariable<double>(-100.0);
+    // Host.
+    private string Message
+    {
+        set
+        {
+            if (value != null && value.Length > 120) value = value.Substring(0, 120);
+            lastMessage.Value = value;
+            messageTime.Value = NetworkManager.ServerTime.Time;
+        }
+    }
     // The controller pressed PRINT MAP for the current delivery (the map itself comes later).
     public bool MapPrinted => mapPrinted.Value;
     public int PenaltyFor(MissionData m) => Mathf.RoundToInt(m.Reward * failPenalty);
@@ -93,6 +177,13 @@ public class MissionManager : NetworkBehaviour
     {
         if (!IsSpawned || !IsServer)
             return;
+        // A new day: the board refreshes come back.
+        var gs = GameState.Instance;
+        if (gs != null && gs.IsSpawned && gs.Day != refillDay)
+        {
+            refillDay = gs.Day;
+            refreshesLeft.Value = (byte)Mathf.Clamp(refreshesPerDay, 0, 255);
+        }
         // Arrived on a map: make fresh offers with its real houses and distances.
         if (DeliveryHouse.All.Count == 0) offersUseHouses = false;
         else if (!hasActive.Value && !offersUseHouses && DeliveryHouse.All.Count > 0 && VanController.Main != null && !MapTravel.Traveling)
@@ -173,7 +264,11 @@ public class MissionManager : NetworkBehaviour
         float health = 0f;
         foreach (var p in onPad) { health += p.Health01; p.MarkDelivered(); }   // they stay on the pad, but can't be taken back
         float condition = Mathf.Lerp(brokenPay, 1f, health / Mathf.Max(1, onPad.Count));
-        CompleteActive(Mathf.FloorToInt(m.Reward * done / (float)Mathf.Max(1, m.PackageCount) * condition + 0.001f));
+        int share = Mathf.FloorToInt(m.Reward * done / (float)Mathf.Max(1, m.PackageCount) + 0.001f);
+        int paid = Mathf.FloorToInt(m.Reward * done / (float)Mathf.Max(1, m.PackageCount) * condition + 0.001f);
+        string why = done < m.PackageCount ? done + "/" + m.PackageCount + " boxes" : "";
+        if (paid < share) why += (why.Length > 0 ? ", " : "") + "damaged -" + GameState.FormatMoney(share - paid);
+        CompleteActive(paid, why);
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
@@ -188,10 +283,16 @@ public class MissionManager : NetworkBehaviour
         Toast.Show("TIMER RAN OUT! -" + GameState.FormatMoney(penalty), new Color(1f, 0.25f, 0.2f));
     }
 
+    // A sound for everyone (Assets/Sounds/<name>).
     [Rpc(SendTo.Everyone)]
-    private void DeliveredRpc(int pay)
+    private void SoundRpc(FixedString32Bytes name) => Sfx.Play2D(name.ToString(), 0.8f);
+
+    [Rpc(SendTo.Everyone)]
+    private void DeliveredRpc(int pay, FixedString64Bytes why)
     {
-        Toast.Show("Delivered! +" + GameState.FormatMoney(pay), new Color(0.45f, 1f, 0.45f));
+        string w = why.ToString();
+        Toast.Show("Delivered! +" + GameState.FormatMoney(pay) + (w.Length > 0 ? "  (" + w + ")" : ""), new Color(0.45f, 1f, 0.45f));
+        Sfx.Play2D("Mission_Complete", 0.8f);
     }
 
     private bool Wanted(PackageSize size, MissionData m)
@@ -201,34 +302,65 @@ public class MissionManager : NetworkBehaviour
         return doneLarge.Value < m.Large;
     }
 
-    // Host: the return box is done once it's on a van shelf.
+    // Host: a return job is done once every box from the pad is on a van shelf.
     private void CheckReturnBox()
     {
-        if (returnBox == null || !returnBox.IsSpawned) return;
-        // Picked up off the pad: the clock stops right there.
-        if (!clockStopped.Value && returnBox.State != ItemState.Loose)
+        returnBoxes.RemoveAll(b => b == null || !b.IsSpawned);
+        if (returnBoxes.Count == 0) return;
+        int offPad = 0, stowed = 0;
+        foreach (var b in returnBoxes)
+        {
+            if (b.State != ItemState.Loose) offPad++;
+            if (b.State == ItemState.Stowed) stowed++;
+        }
+        if (returnStowed.Value != stowed) returnStowed.Value = (byte)stowed;
+        // Every box picked up off the pad: the clock stops right there.
+        if (!clockStopped.Value && offPad == returnBoxes.Count)
         {
             stoppedLeft.Value = System.Math.Max(0.0, deadline.Value - NetworkManager.ServerTime.Time);
             clockStopped.Value = true;
         }
-        if (returnBox.State != ItemState.Stowed)
+        if (stowed < returnBoxes.Count)
             return;
-        var pkg = returnBox.GetComponent<Package>();
-        float condition = Mathf.Lerp(brokenPay, 1f, pkg != null ? pkg.Health01 : 1f);
-        returnBox = null;
-        CompleteActive(Mathf.RoundToInt(active.Value.Reward * condition));
+        float health = 0f;
+        foreach (var b in returnBoxes)
+        {
+            var pkg = b.GetComponent<Package>();
+            health += pkg != null ? pkg.Health01 : 1f;
+        }
+        float condition = Mathf.Lerp(brokenPay, 1f, health / returnBoxes.Count);
+        returnBoxes.Clear();
+        int got = Mathf.RoundToInt(active.Value.Reward * condition);
+        CompleteActive(got, got < active.Value.Reward ? "damaged -" + GameState.FormatMoney(active.Value.Reward - got) : "");
     }
+
+    // Spots on the 2 x 2 m pad (local to the drop point) for up to 4 boxes.
+    private static readonly Vector3[] padSlots =
+    {
+        new Vector3(-0.5f, 0f, -0.45f), new Vector3(0.5f, 0f, -0.45f),
+        new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f),
+    };
 
     private void SpawnReturnBox(MissionData m)
     {
-        returnBox = null;
+        returnBoxes.Clear();
+        returnStowed.Value = 0;
         var house = DeliveryHouse.Find(m.House);
-        var prefab = m.Large > 0 ? largePackage : m.Medium > 0 ? mediumPackage : smallPackage;
-        if (house == null || prefab == null) return;
+        if (house == null) return;
         var p = house.DropPoint;
-        var no = Instantiate(prefab, house.PackageSpot, Quaternion.Euler(0f, p.eulerAngles.y, 0f));
-        no.Spawn(false);   // can ride along to the factory
-        returnBox = no.GetComponent<CarryItem>();
+        var rot = Quaternion.Euler(0f, p.eulerAngles.y, 0f);
+        var list = new List<NetworkObject>();
+        for (int i = 0; i < m.Large; i++) list.Add(largePackage);
+        for (int i = 0; i < m.Medium; i++) list.Add(mediumPackage);
+        for (int i = 0; i < m.Small; i++) list.Add(smallPackage);
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] == null) continue;
+            var pos = house.PackageSpot + rot * padSlots[Mathf.Min(i, padSlots.Length - 1)] + Vector3.up * (i >= padSlots.Length ? 0.8f : 0f);
+            var no = Instantiate(list[i], pos, rot);
+            no.Spawn(false);   // can ride along to the factory
+            returnBoxes.Add(no.GetComponent<CarryItem>());
+        }
     }
 
     // ---------- requests from the computer ----------
@@ -250,7 +382,7 @@ public class MissionManager : NetworkBehaviour
             return;
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameLaunch.GameScene)
         {
-            lastMessage.Value = "Jobs start once you leave the factory";
+            Message = "Jobs start once you leave the factory";
             return;
         }
 
@@ -270,7 +402,9 @@ public class MissionManager : NetworkBehaviour
             if (m.Type == MissionType.Return) SpawnReturnBox(m);
             offers.RemoveAt(i);
             offers.Add(Generate());
-            lastMessage.Value = "Delivery accepted: house " + m.House;
+            screenOffer.Value = 0;
+            Message = "Delivery accepted: house " + m.House;
+            SoundRpc("Mission_Accept");
             return;
         }
     }
@@ -298,7 +432,7 @@ public class MissionManager : NetworkBehaviour
         printedScene.Value = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         mapPrinted.Value = true;
         SpawnPrintedMap(printedScene.Value.ToString(), printedAt.Value);
-        lastMessage.Value = "Map printed for house " + active.Value.House;
+        Message = "Map printed for house " + active.Value.House;
     }
 
     // ---------- host ----------
@@ -306,7 +440,7 @@ public class MissionManager : NetworkBehaviour
     // The delivery (or return) is done: pay the reward (less for damaged boxes).
     public void CompleteActive() => CompleteActive(active.Value.Reward);
 
-    public void CompleteActive(int pay)
+    public void CompleteActive(int pay, string why = "")
     {
         if (!IsServer || !hasActive.Value)
             return;
@@ -317,8 +451,9 @@ public class MissionManager : NetworkBehaviour
             GameState.Instance.AddMoney(pay);
             GameState.Instance.AddDelivery();
         }
-        lastMessage.Value = (m.Type == MissionType.Return ? "Picked up from house " : "Delivered to house ") + m.House + ": +" + GameState.FormatMoney(pay);
-        DeliveredRpc(pay);   // "Delivered! +$X" for everyone
+        Message = (m.Type == MissionType.Return ? "Picked up from house " : "Delivered to house ") + m.House + ": +" + GameState.FormatMoney(pay);
+        if (!string.IsNullOrEmpty(why)) Message = lastMessage.Value.ToString() + " (" + why + ")";
+        DeliveredRpc(pay, why ?? "");   // "Delivered! +$X" for everyone
         PlayerHealth.ReviveAll();   // the dead come back after a finished delivery
         if (GameState.Instance != null) GameState.Instance.SaveNow();   // between deliveries: save
     }
@@ -363,14 +498,15 @@ public class MissionManager : NetworkBehaviour
     {
         RemoveUntakenMap();
         // A pickup job's package goes away with the job (wherever it is).
-        if (returnBox != null && returnBox.IsSpawned) returnBox.Despawn();
-        returnBox = null;
+        foreach (var b in returnBoxes) if (b != null && b.IsSpawned) b.Despawn();
+        returnBoxes.Clear();
         var m = active.Value;
         hasActive.Value = false;
         int penalty = PenaltyFor(m);
         if (GameState.Instance != null)
             GameState.Instance.AddMoney(-penalty);
-        lastMessage.Value = why + ": house " + m.House + " -" + GameState.FormatMoney(penalty);
+        Message = why + ": house " + m.House + " -" + GameState.FormatMoney(penalty);
+        SoundRpc("Mission_Abandon");
         if (why == "Out of time") TimerRanOutRpc(penalty);
         if (GameState.Instance != null) GameState.Instance.SaveNow();   // between deliveries: save
     }
@@ -407,9 +543,13 @@ public class MissionManager : NetworkBehaviour
         }
         else
         {
-            // One package to bring back; it pays when it's unloaded at the factory.
-            int size = Random.Range(0, 3);
-            if (size == 0) m.Small = 1; else if (size == 1) m.Medium = 1; else m.Large = 1;
+            // 2 or 3 boxes to bring back (one big one at most); it pays once they are all on van shelves.
+            int count = Random.Range(2, 4);
+            for (int i = 0; i < count; i++)
+            {
+                int size = Random.Range(0, m.Large > 0 ? 2 : 3);
+                if (size == 0) m.Small++; else if (size == 1) m.Medium++; else m.Large++;
+            }
         }
 
         float score = m.Distance / 1000f + m.PackageCount * 0.35f;
@@ -433,6 +573,7 @@ public class MissionManager : NetworkBehaviour
         else for (int i = 1; i <= forestHouses; i++) list.Add(i);
         foreach (var o in offers) list.Remove(o.House);
         if (hasActive.Value) list.Remove(active.Value.House);
+        if (avoidHouses != null && list.Count > avoidHouses.Count + 1) list.RemoveAll(h => avoidHouses.Contains(h));
         return list.Count > 0 ? list[Random.Range(0, list.Count)] : Random.Range(1, forestHouses + 1);
     }
 

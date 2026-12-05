@@ -85,7 +85,20 @@ public class UpgradeManager : NetworkBehaviour
     // Fired on everyone when any tier changes (shelves listen to this to lock/unlock).
     public static event Action Changed;
 
-    public string LastMessage => lastMessage.Value.ToString();
+    // The line at the bottom of the computer screen. Gone 10 s after it was set (same for everyone).
+    public string LastMessage => IsSpawned && NetworkManager.ServerTime.Time - messageTime.Value <= MessageSeconds ? lastMessage.Value.ToString() : "";
+    private const double MessageSeconds = 10.0;
+    private readonly NetworkVariable<double> messageTime = new NetworkVariable<double>(-100.0);
+    // Host.
+    private string Message
+    {
+        set
+        {
+            if (value != null && value.Length > 120) value = value.Substring(0, 120);
+            lastMessage.Value = value;
+            messageTime.Value = NetworkManager.ServerTime.Time;
+        }
+    }
 
     // ---- what the rest of the game reads ----
     public static float FuelUseMultiplier => Instance != null ? Pick(Instance.fuelUse, Instance.fuelTier.Value, 1f) : 1f;
@@ -181,6 +194,10 @@ public class UpgradeManager : NetworkBehaviour
         save.healthTier = healthTier.Value;
     }
 
+    // A sound for everyone (Assets/Sounds/<name>).
+    [Rpc(SendTo.Everyone)]
+    private void SoundRpc(FixedString32Bytes name) => Sfx.Play2D(name.ToString(), 0.8f);
+
     public void Buy(Track t)
     {
         if (IsSpawned) BuyRpc((int)t);
@@ -196,7 +213,7 @@ public class UpgradeManager : NetworkBehaviour
         var up = Get(t);
         if (IsMaxed(t))
         {
-            lastMessage.Value = up.name + " is maxed out";
+            Message = up.name + " is maxed out";
             return;
         }
 
@@ -204,7 +221,7 @@ public class UpgradeManager : NetworkBehaviour
         var game = GameState.Instance;
         if (game == null || game.Money < price)
         {
-            lastMessage.Value = "Not enough money for " + up.name.ToLower();
+            Message = "Not enough money for " + up.name.ToLower();
             return;
         }
 
@@ -218,7 +235,8 @@ public class UpgradeManager : NetworkBehaviour
             foreach (var p in PlayerHealth.All.ToArray())
                 if (p != null && p.IsSpawned && !p.IsDead) p.Heal(p.BaseMaxHealth * added);
         }
-        lastMessage.Value = up.name + " tier " + v.Value + " (-" + GameState.FormatMoney(price) + ")";
+        Message = up.name + " tier " + v.Value + " (-" + GameState.FormatMoney(price) + ")";
+        SoundRpc("Upgrade_Buy");
         game.SaveNow();
     }
 }

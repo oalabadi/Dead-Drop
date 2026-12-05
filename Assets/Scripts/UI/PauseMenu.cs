@@ -9,7 +9,7 @@ public class PauseMenu : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }
     // Any menu that takes the mouse (pause menu, revive machine): gameplay input stops.
-    public static bool Blocked => IsOpen || ReviveMenu.IsOpen;
+    public static bool Blocked => IsOpen || ReviveMenu.IsOpen || ChatBox.Typing;
 
     [SerializeField] private GameObject panel;
     [SerializeField] private Button resumeButton;
@@ -44,6 +44,9 @@ public class PauseMenu : MonoBehaviour
 
         // Esc while picking a new key only cancels that rebind.
         if (RebindButton.IsRebinding || RebindButton.LastRebindFrame >= Time.frameCount - 1)
+            return;
+        // Esc closes the chat box instead.
+        if (ChatBox.Typing || ChatBox.ClosedFrame >= Time.frameCount - 1)
             return;
         // Esc closes the revive machine menu instead.
         if (ReviveMenu.IsOpen || ReviveMenu.ClosedFrame >= Time.frameCount - 1)

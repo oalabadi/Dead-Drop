@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c08880c8ce1abb74ab9ea28105fde9a1, type: 3}
+  m_Name: CosmeticCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CosmeticCatalog
+  items:
+  - id: hair_short
+    displayName: Short Hair
+    slot: 0
+    onePiece: 0
+    price: 0
+    modelParts:
+    - Cloth_Hair
+    mesh: {fileID: 0}
+    materials: []
+    tint: 00000000ffffffff
+    defaultColors:
+    - {r: 0.24780044, g: 0.20598409, b: 0.17184404, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -8144196205814838439, guid: 46757512b9864ef44a1753668d7ceb75, type: 3}
+  - id: hair_cap
+    displayName: Ball Cap
+    slot: 0
+    onePiece: 0
+    price: 120
+    modelParts: []
+    mesh: {fileID: 4300000, guid: bd6b2a506dedffa418960ed13fa17d16, type: 2}
+    materials:
+    - {fileID: 7453363055537199539, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -2700010220162796825, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.7673755, g: 0.3133041, b: 0.29337198, a: 1}
+    - {r: 0.38109177, g: 0.38109177, b: 0.39588118, a: 1}
+    icon: {fileID: 4497825101270347635, guid: 8c7dac33d61316f43854929b53e42cf7, type: 3}
+  - id: hair_mohawk
+    displayName: Mohawk
+    slot: 0
+    onePiece: 0
+    price: 150
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 9f96b4595fd8b76408a4a246ae0c9134, type: 2}
+    materials:
+    - {fileID: 6345826960408095361, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.880825, g: 0.3133041, b: 0.70141065, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -8852599031074834931, guid: a93d11eeb5b502446ba7d5a4990f1fbf, type: 3}
+  - id: hair_afro
+    displayName: Afro
+    slot: 0
+    onePiece: 0
+    price: 200
+    modelParts: []
+    mesh: {fileID: 4300000, guid: a01eafffcde29f643aaf1dcf5774a85f, type: 2}
+    materials:
+    - {fileID: 5148479126605725195, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.3133041, g: 0.24780044, b: 0.20598409, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -5708886934113966758, guid: bbcc9cc4d02a489419df35ef725fcacd, type: 3}
+  - id: hair_clown
+    displayName: Clown Hair
+    slot: 0
+    onePiece: 0
+    price: 250
+    modelParts: []
+    mesh: {fileID: 4300000, guid: d59f9818d485a1945ae085105f16cb6f, type: 2}
+    materials:
+    - {fileID: 2957790835542252262, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.9776915, g: 0.60124326, b: 0.24780044, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -7186328359414118231, guid: 92541087d8149d941a3f0a001936a8ae, type: 3}
+  - id: shirt_tee
+    displayName: Work Tee
+    slot: 1
+    onePiece: 0
+    price: 0
+    modelParts:
+    - Cloth_Tee
+    - Cloth_Undershirt
+    mesh: {fileID: 0}
+    materials: []
+    tint: 00000000ffffffff01000000
+    defaultColors:
+    - {r: 0.30203527, g: 0.4905663, b: 0.6799652, a: 1}
+    - {r: 0.5063863, g: 0.5563932, b: 0.64995635, a: 1}
+    icon: {fileID: 1002391318065417272, guid: 841fc78691dc8154086e4cecbcf12d2e, type: 3}
+  - id: shirt_tank
+    displayName: Tank Top
+    slot: 1
+    onePiece: 0
+    price: 100
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 10215fc597e9286459ba6e99f9fe6001, type: 2}
+    materials:
+    - {fileID: 4575259339530750857, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.93092453, g: 0.93092453, b: 0.9162735, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 3726435770418441916, guid: 420acb34eb83ae945b0432fbcb05ca96, type: 3}
+  - id: shirt_vest
+    displayName: Hi-Vis Vest
+    slot: 1
+    onePiece: 0
+    price: 180
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 5130d30127c41ac42876fce424ce5989, type: 2}
+    materials:
+    - {fileID: 6383924065485816684, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -9217014164517959105, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -3366080115666303243, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -1967202516240223955, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: 6318020251226824022, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000ffffffffffffffffffffffffffffffff
+    defaultColors:
+    - {r: 0.93092453, g: 0.9776915, b: 0.24780044, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 8413924675872877607, guid: 8482793a3afa56f4e9866bdcba9368b1, type: 3}
+  - id: shirt_hoodie
+    displayName: Hoodie
+    slot: 1
+    onePiece: 0
+    price: 220
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 100357026175abd46beb58956b1c934c, type: 2}
+    materials:
+    - {fileID: 9091932941893177657, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.4613561, g: 0.48452914, b: 0.5271127, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 4579472602283977234, guid: 98afe3e22c229ab4f8d4dd6c55be63c8, type: 3}
+  - id: shirt_jacket
+    displayName: Work Jacket
+    slot: 1
+    onePiece: 0
+    price: 300
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 3fc34d15fb04e434a8af910c70e86d74, type: 2}
+    materials:
+    - {fileID: 5988163175845208713, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: 164615228758338090, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.6342527, g: 0.5271127, b: 0.39588118, a: 1}
+    - {r: 0.38109177, g: 0.34919012, b: 0.3133041, a: 1}
+    icon: {fileID: -3258364617422686040, guid: 7e8cfcee2bc52f148b17cdcd1576c65f, type: 3}
+  - id: onepiece_maid
+    displayName: Maid Outfit
+    slot: 1
+    onePiece: 1
+    price: 1000
+    modelParts: []
+    mesh: {fileID: 4300000, guid: f2a85a156ccc1df4fbcadbd2fa86a9c2, type: 2}
+    materials:
+    - {fileID: -7222832892812284006, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: 258586700217239116, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.18974823, g: 0.18974823, b: 0.20598409, a: 1}
+    - {r: 0.9685765, g: 0.9685765, b: 0.95468706, a: 1}
+    icon: {fileID: 7627325204453036507, guid: c3a81f64e8ebd714e88065286d34aaa0, type: 3}
+  - id: pants_jeans
+    displayName: Jeans
+    slot: 2
+    onePiece: 0
+    price: 0
+    modelParts:
+    - Cloth_Pants
+    mesh: {fileID: 0}
+    materials: []
+    tint: 00000000
+    defaultColors:
+    - {r: 0.4100208, g: 0.47312057, b: 0.58383137, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -2876483416900896507, guid: 400168c4cdc3d44459b7e5510aa24b04, type: 3}
+  - id: pants_shorts
+    displayName: Shorts
+    slot: 2
+    onePiece: 0
+    price: 100
+    modelParts: []
+    mesh: {fileID: 4300000, guid: be7e3c93dd2267b4f9395232cd97f83d, type: 2}
+    materials:
+    - {fileID: -1806667786704751470, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.8094681, g: 0.7673755, b: 0.66518503, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 6083202484552696750, guid: ecc9747a4bc86c642af7045a2d3e2034, type: 3}
+  - id: pants_boxers
+    displayName: Boxers
+    slot: 2
+    onePiece: 0
+    price: 120
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 9b0d32f1103549f46b5a72d28ae1948e, type: 2}
+    materials:
+    - {fileID: 1411080448748527464, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.93092453, g: 0.38109177, b: 0.4613561, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 43047097545974402, guid: 354096c12e06dfb4e9ba2887aac3cc98, type: 3}
+  - id: pants_track
+    displayName: Track Pants
+    slot: 2
+    onePiece: 0
+    price: 160
+    modelParts: []
+    mesh: {fileID: 4300000, guid: a139aebe2aec699498e9695971e78eeb, type: 2}
+    materials:
+    - {fileID: -7457332170463193513, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: 3371973121090159260, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.34919012, g: 0.38109177, b: 0.5063863, a: 1}
+    - {r: 0.95468706, g: 0.95468706, b: 0.95468706, a: 1}
+    icon: {fileID: -4225904293022714787, guid: 11216cc7bcd9ef0418988a5ce8e2c5cf, type: 3}
+  - id: pants_cargo
+    displayName: Cargo Pants
+    slot: 2
+    onePiece: 0
+    price: 180
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 941419b9c1686a94e9932aa752f76d21, type: 2}
+    materials:
+    - {fileID: 199898154109086697, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.5657283, g: 0.5926193, b: 0.48452914, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: 8121837520290187557, guid: 27dc2afee74f569469f2badb725d086b, type: 3}
+  - id: shoes_boots
+    displayName: Work Boots
+    slot: 3
+    onePiece: 0
+    price: 0
+    modelParts:
+    - Cloth_Boots
+    mesh: {fileID: 0}
+    materials: []
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.29337198, g: 0.24780044, b: 0.22091627, a: 1}
+    - {r: 0.18974823, g: 0.18974823, b: 0.18974823, a: 1}
+    icon: {fileID: -6694400139787941940, guid: 84f2ffa0f53623c479abab371879dd3f, type: 3}
+  - id: shoes_flip
+    displayName: Flip-Flops
+    slot: 3
+    onePiece: 0
+    price: 80
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 3f1e3572e6c513947bc752e1d0a13fc7, type: 2}
+    materials:
+    - {fileID: 513343190015821297, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000
+    defaultColors:
+    - {r: 0.34919012, g: 0.70141065, b: 0.880825, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -8064404429319384279, guid: 6712c906e06bfb3458c5c734e8192ee5, type: 3}
+  - id: shoes_rain
+    displayName: Rain Boots
+    slot: 3
+    onePiece: 0
+    price: 140
+    modelParts: []
+    mesh: {fileID: 4300000, guid: 84f958d40aec98f4eba30bd611e28b53, type: 2}
+    materials:
+    - {fileID: 6573942949162761549, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -7370918534040170150, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 00000000ffffffff
+    defaultColors:
+    - {r: 0.9776915, g: 0.880825, b: 0.3133041, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    icon: {fileID: -5115345331561853724, guid: d658fd8de03eea84694aab579f5ff649, type: 3}
+  - id: shoes_sneakers
+    displayName: Sneakers
+    slot: 3
+    onePiece: 0
+    price: 150
+    modelParts: []
+    mesh: {fileID: 4300000, guid: e1ab60c1cd90c9b4fadad13e02c7b7d2, type: 2}
+    materials:
+    - {fileID: -5009073477864050649, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -4012303431996380498, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.9639762, g: 0.9639762, b: 0.95468706, a: 1}
+    - {r: 0.880825, g: 0.4235828, b: 0.38109177, a: 1}
+    icon: {fileID: -4001708080197154676, guid: d1fbc83958086454c9f97f63c69b66f4, type: 3}
+  - id: shoes_clown
+    displayName: Clown Shoes
+    slot: 3
+    onePiece: 0
+    price: 250
+    modelParts: []
+    mesh: {fileID: 4300000, guid: ee7b3db678bab4b41970b3463349b557, type: 2}
+    materials:
+    - {fileID: -7169320706333492623, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    - {fileID: -8774116107164274055, guid: 4747b9bf0e8d1224db5316296e0cfcd5, type: 3}
+    tint: 0000000001000000
+    defaultColors:
+    - {r: 0.9063317, g: 0.3133041, b: 0.2716997, a: 1}
+    - {r: 0.9776915, g: 0.93092453, b: 0.48452914, a: 1}
+    icon: {fileID: 3520748444335673988, guid: 18fd663589774be4b8da897677ace29f, type: 3}

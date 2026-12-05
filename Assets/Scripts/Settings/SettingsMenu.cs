@@ -32,7 +32,7 @@ public class SettingsMenu : MonoBehaviour
 
     public bool IsShown => settingsPanel.activeSelf;
 
-    private enum Tab { General, Graphics, Keybinds }
+    private enum Tab { General, Graphics, Audio, Keybinds }
     private Tab tab = Tab.General;
     private readonly Dictionary<Tab, List<GameObject>> rows = new Dictionary<Tab, List<GameObject>>();
     private readonly Dictionary<Tab, Button> tabButtons = new Dictionary<Tab, Button>();
@@ -89,6 +89,8 @@ public class SettingsMenu : MonoBehaviour
 
     public void Hide()
     {
+        VoiceChat.TestMode = false;
+        ClosePopup();
         settingsPanel.SetActive(false);
         if (pauseColumn != null) pauseColumn.SetActive(true);
         PlayerPrefs.Save();
@@ -162,6 +164,24 @@ public class SettingsMenu : MonoBehaviour
         AddToggle(content, toggleRow, ref at, "Bloom", () => GraphicsOptions.Bloom, GraphicsOptions.SetBloom);
         AddToggle(content, toggleRow, ref at, "Motion blur", () => GraphicsOptions.MotionBlur, GraphicsOptions.SetMotionBlur);
 
+        // Audio: voice chat (volume, open mic / push to talk, which mic, a mic test, its keys).
+        var audioHeader = Clone(generalHeader, content, "Section AUDIO", at++);
+        SetText(audioHeader, "VOICE CHAT");
+        rows[Tab.Audio].Add(audioHeader.gameObject);
+        AddSlider(content, sliderRow, ref at, "Voice volume", 0f, 2f, () => VoiceSettings.Volume, VoiceSettings.SetVolume, v => Mathf.RoundToInt(v * 100f) + "%", Tab.Audio);
+        AddSlider(content, sliderRow, ref at, "Mic volume", 0f, 3f, () => VoiceSettings.MicGain, VoiceSettings.SetMicGain, v => Mathf.RoundToInt(v * 100f) + "%", Tab.Audio);
+        AddDropdown(content, keyRow, ref at, "Voice mode", () => new[] { "Open mic", "Push to talk" },
+            () => (int)VoiceSettings.Mode, i => VoiceSettings.SetMode((VoiceSettings.VoiceMode)i));
+        AddDropdown(content, keyRow, ref at, "Input device", MicNames,
+            () => Mathf.Max(0, Array.IndexOf(Microphone.devices, VoiceSettings.Device) + 1),
+            i => VoiceSettings.SetDevice(i <= 0 ? "" : Microphone.devices[i - 1]));
+        AddMicTest(content, keyRow, ref at);
+        if (keyRow != null)
+        {
+            var voiceKeys = new string[,] { { "Push to talk", "Comms/PushToTalk", "" }, { "Mute / unmute", "Comms/ToggleMute", "" } };
+            AddBinds(content, keyRow, ref at, voiceKeys, Tab.Audio);
+        }
+
         // Keybinds: every key the game uses, in a PLAYER and a VAN section. Built from the
         // scene's first key row; the scene's own rows are replaced.
         if (keyRow != null && keysHeader != null) BuildKeybinds(content, keysHeader, keyRow);
@@ -211,7 +231,7 @@ public class SettingsMenu : MonoBehaviour
         foreach (var go in old) if (go != null) Destroy(go);
     }
 
-    private void AddBinds(Transform content, Transform template, ref int at, string[,] keys)
+    private void AddBinds(Transform content, Transform template, ref int at, string[,] keys, Tab where = Tab.Keybinds)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var pathField = typeof(RebindButton).GetField("actionPath", flags);
@@ -229,7 +249,7 @@ public class SettingsMenu : MonoBehaviour
             var rb = go.GetComponentInChildren<RebindButton>(true);
             if (rb != null) { pathField.SetValue(rb, keys[i, 1]); partField.SetValue(rb, keys[i, 2]); }
             go.SetActive(true);
-            rows[Tab.Keybinds].Add(go);
+            rows[where].Add(go);
         }
     }
 
@@ -266,6 +286,8 @@ public class SettingsMenu : MonoBehaviour
     private void ShowTab(Tab t)
     {
         tab = t;
+        if (t != Tab.Audio) VoiceChat.TestMode = false;   // the mic test stops when you leave the page
+        ClosePopup();
         foreach (var kv in rows)
             foreach (var go in kv.Value)
                 if (go != null) go.SetActive(kv.Key == t);
@@ -312,7 +334,7 @@ public class SettingsMenu : MonoBehaviour
         rows[where].Add(row.gameObject);
     }
 
-    private void AddSlider(Transform content, Transform template, ref int at, string label, float min, float max, Func<float> get, Action<float> set, Func<float, string> format)
+    private void AddSlider(Transform content, Transform template, ref int at, string label, float min, float max, Func<float> get, Action<float> set, Func<float, string> format, Tab where = Tab.Graphics)
     {
         if (template == null) return;
         var row = Clone(template, content, label, at++);
@@ -331,7 +353,7 @@ public class SettingsMenu : MonoBehaviour
         up.callback.AddListener(_ => set(slider.value));
         trigger.triggers.Add(up);
         refreshers.Add(() => { slider.SetValueWithoutNotify(get()); if (value != null) value.text = format(get()); });
-        rows[Tab.Graphics].Add(row.gameObject);
+        rows[where].Add(row.gameObject);
     }
 
     // A button showing the current choice; clicking it moves to the next one.
@@ -357,5 +379,149 @@ public class SettingsMenu : MonoBehaviour
         refresh();
         refreshers.Add(refresh);
         rows[Tab.Graphics].Add(go);
+    }
+
+    // ---------------- audio tab ----------------
+
+    private static string[] MicNames()
+    {
+        var list = new List<string> { "Default" };
+        list.AddRange(Microphone.devices);
+        return list.ToArray();
+    }
+
+    private RectTransform popup;
+
+    private void ClosePopup()
+    {
+        if (popup != null) Destroy(popup.gameObject);
+        popup = null;
+    }
+
+    // A button showing the current choice; clicking it opens a list to pick from.
+    private void AddDropdown(Transform content, Transform template, ref int at, string label, Func<string[]> names, Func<int> get, Action<int> set)
+    {
+        if (template == null) return;
+        bool was = template.gameObject.activeSelf;
+        template.gameObject.SetActive(false);
+        var go = Instantiate(template.gameObject, content);
+        template.gameObject.SetActive(was);
+        foreach (var rb in go.GetComponentsInChildren<RebindButton>(true)) DestroyImmediate(rb);
+        go.name = label;
+        go.transform.SetSiblingIndex(at++);
+        go.SetActive(true);
+        SetText(go.transform, label);
+        var button = go.GetComponentInChildren<Button>(true);
+        var text = button.GetComponentInChildren<TMP_Text>(true);
+        var br = (RectTransform)button.transform;
+        br.sizeDelta = new Vector2(300f, br.sizeDelta.y);
+        if (text != null) { text.textWrappingMode = TextWrappingModes.NoWrap; text.overflowMode = TextOverflowModes.Ellipsis; }
+        Action refresh = () =>
+        {
+            var n = names();
+            if (text != null) text.text = n[Mathf.Clamp(get(), 0, n.Length - 1)] + "  v";
+        };
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(() =>
+        {
+            bool reopen = popup == null || popup.name != "Popup " + label;
+            ClosePopup();
+            if (!reopen) return;
+            var n = names();
+            popup = new GameObject("Popup " + label, typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+            popup.SetParent(settingsPanel.transform, false);
+            popup.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.09f, 0.98f);
+            var v = popup.GetComponent<VerticalLayoutGroup>();
+            v.childControlHeight = v.childControlWidth = true; v.childForceExpandHeight = false; v.spacing = 2f;
+            v.padding = new RectOffset(4, 4, 4, 4);
+            popup.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            popup.pivot = new Vector2(0f, 1f);
+            popup.anchorMin = popup.anchorMax = new Vector2(0.5f, 0.5f);
+            popup.sizeDelta = new Vector2(br.rect.width, 0f);
+            // just under the button
+            var corners = new Vector3[4]; br.GetWorldCorners(corners);
+            popup.position = corners[0];
+            for (int i = 0; i < n.Length; i++)
+            {
+                int pick = i;
+                var opt = Instantiate(back.gameObject, popup).GetComponent<Button>();
+                opt.name = "Option " + n[i];
+                opt.onClick = new Button.ButtonClickedEvent();
+                opt.onClick.AddListener(() => { set(pick); refresh(); ClosePopup(); });
+                var le = opt.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 32f;
+                var ot = opt.GetComponentInChildren<TMP_Text>(true);
+                if (ot != null) { ot.text = n[i]; ot.textWrappingMode = TextWrappingModes.NoWrap; ot.overflowMode = TextOverflowModes.Ellipsis; }
+                var img = opt.GetComponent<Image>(); if (img != null) img.color = i == get() ? TabOn : TabOff;
+            }
+        });
+        refresh();
+        refreshers.Add(refresh);
+        rows[Tab.Audio].Add(go);
+    }
+
+    private Image micMeter;
+    private TMP_Text micTestLabel;
+
+    // TEST: hear yourself, with a level bar (green fine, red too loud). Stops when you leave the tab.
+    private void AddMicTest(Transform content, Transform template, ref int at)
+    {
+        if (template == null) return;
+        bool was = template.gameObject.activeSelf;
+        template.gameObject.SetActive(false);
+        var go = Instantiate(template.gameObject, content);
+        template.gameObject.SetActive(was);
+        foreach (var rb in go.GetComponentsInChildren<RebindButton>(true)) DestroyImmediate(rb);
+        go.name = "Mic test";
+        go.transform.SetSiblingIndex(at++);
+        go.SetActive(true);
+        SetText(go.transform, "Mic test");
+        var button = go.GetComponentInChildren<Button>(true);
+        micTestLabel = button.GetComponentInChildren<TMP_Text>(true);
+        var br = (RectTransform)button.transform;
+        br.sizeDelta = new Vector2(110f, br.sizeDelta.y);
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(() => VoiceChat.TestMode = !VoiceChat.TestMode);
+
+        var bar = new GameObject("Meter", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        bar.SetParent(go.transform, false);
+        bar.anchorMin = bar.anchorMax = new Vector2(0f, 0.5f);
+        bar.pivot = new Vector2(0f, 0.5f);
+        bar.anchoredPosition = new Vector2(372f, 0f);
+        bar.sizeDelta = new Vector2(190f, 14f);
+        bar.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+        var fill = new GameObject("Level", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+        fill.SetParent(bar, false);
+        fill.anchorMin = Vector2.zero; fill.anchorMax = Vector2.one; fill.offsetMin = fill.offsetMax = Vector2.zero;
+        micMeter = fill.GetComponent<Image>();
+        var tex = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int x = 0; x < 64; x++)
+        {
+            float t = x / 63f;   // green, then yellow, red at the loud end
+            tex.SetPixel(x, 0, t < 0.65f ? Color.Lerp(new Color(0.2f, 0.85f, 0.3f), new Color(0.95f, 0.85f, 0.2f), t / 0.65f) : Color.Lerp(new Color(0.95f, 0.85f, 0.2f), new Color(0.95f, 0.2f, 0.15f), (t - 0.65f) / 0.35f));
+        }
+        tex.Apply();
+        micMeter.sprite = Sprite.Create(tex, new Rect(0, 0, 64, 1), new Vector2(0.5f, 0.5f));
+        micMeter.type = Image.Type.Filled;
+        micMeter.fillMethod = Image.FillMethod.Horizontal;
+        micMeter.fillAmount = 0f;
+        rows[Tab.Audio].Add(go);
+    }
+
+    private void Update()
+    {
+        if (micMeter == null || !settingsPanel.activeInHierarchy) return;
+        var v = VoiceChat.Instance;
+        micMeter.fillAmount = v != null ? v.LocalLevel : 0f;
+        if (micTestLabel != null)
+        {
+            string want = v != null && !v.HasMic ? "NO MIC" : VoiceChat.TestMode ? "STOP" : "TEST";
+            if (micTestLabel.text != want) micTestLabel.text = want;
+        }
+    }
+
+    private void OnDisable()
+    {
+        VoiceChat.TestMode = false;
+        ClosePopup();
     }
 }

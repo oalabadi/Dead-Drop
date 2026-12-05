@@ -117,19 +117,19 @@ public class VanComputer : MonoBehaviour
         for (int i = 0; i < rows.Length; i++)
         {
             int index = i;
-            rows[i].button.onClick.AddListener(() => { openOfferId = rowIds[index]; Refresh(); });
+            rows[i].button.onClick.AddListener(() => { openOfferId = rowIds[index]; Share(); Refresh(); });
         }
-        Listen(pageBack, () => { openOfferId = 0; Refresh(); });
+        Listen(pageBack, () => { openOfferId = 0; Share(); Refresh(); });
         Listen(pageAccept, () =>
         {
             if (MissionManager.Instance != null && openOfferId != 0) MissionManager.Instance.Accept(openOfferId);
-            openOfferId = 0;
+            openOfferId = 0; Share();
         });
         Listen(abandonButton, () => { if (MissionManager.Instance != null) MissionManager.Instance.Abandon(); });
         Listen(printMapButton, () => { if (MissionManager.Instance != null) MissionManager.Instance.PrintMap(); });
-        Listen(deliveriesTab, () => { tab = Tab.Deliveries; Refresh(); RepaintTabs(); });
-        Listen(shopTab, () => { tab = Tab.Shop; Refresh(); RepaintTabs(); });
-        Listen(upgradesTab, () => { tab = Tab.Upgrades; Refresh(); RepaintTabs(); });
+        Listen(deliveriesTab, () => { tab = Tab.Deliveries; Share(); Refresh(); RepaintTabs(); });
+        Listen(shopTab, () => { tab = Tab.Shop; Share(); Refresh(); RepaintTabs(); });
+        Listen(upgradesTab, () => { tab = Tab.Upgrades; Share(); Refresh(); RepaintTabs(); });
         if (upgradeRows != null)
         {
             for (int i = 0; i < upgradeRows.Length; i++)
@@ -148,6 +148,80 @@ public class VanComputer : MonoBehaviour
         }
         if (printedMap != null) printedMap.SetActive(false);
         RepaintTabs();
+    }
+
+    // ---- the same screen for everyone ----
+    // The controller's clicks change the view right away here and are sent to the host; everyone
+    // else follows the host's copy (tab + open delivery page).
+    private int seenTab = -1, seenOffer = -1;
+
+    private void Share()
+    {
+        var missions = MissionManager.Instance;
+        if (missions == null || !missions.IsSpawned) return;
+        seenTab = (int)tab; seenOffer = openOfferId;   // don't jump back while the host catches up
+        missions.SetScreen((int)tab, openOfferId);
+    }
+
+    private void FollowSharedView(MissionManager missions)
+    {
+        int nTab = missions.ScreenTab, nOffer = missions.ScreenOffer;
+        if (nTab == seenTab && nOffer == seenOffer) return;
+        seenTab = nTab; seenOffer = nOffer;
+        tab = (Tab)Mathf.Clamp(nTab, 0, 2);
+        openOfferId = nOffer;
+        RepaintTabs();
+    }
+
+    // ---- REFRESH button (bottom right of the deliveries list) ----
+    private Button refreshButton;
+    private TMP_Text refreshLabel;
+    private Vector2 footerPos, footerSize;
+    private bool footerSaved;
+
+    private void BuildRefreshButton()
+    {
+        if (refreshButton != null || pageAccept == null || footerText == null) return;
+        var go = Instantiate(pageAccept.gameObject, footerText.transform.parent, false);
+        go.name = "Refresh_Button";
+        var r = (RectTransform)go.transform;
+        var f = (RectTransform)footerText.transform;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+        r.sizeDelta = new Vector2(150f, 30f);
+        r.anchoredPosition = new Vector2(f.anchoredPosition.x + f.sizeDelta.x * 0.5f - 75f, f.anchoredPosition.y);
+        refreshButton = go.GetComponent<Button>();
+        refreshButton.onClick = new Button.ButtonClickedEvent();
+        refreshButton.onClick.AddListener(() =>
+        {
+            if (MissionManager.Instance != null) MissionManager.Instance.RefreshBoard();
+        });
+        refreshLabel = go.GetComponentInChildren<TMP_Text>(true);
+        if (refreshLabel != null)
+        {
+            refreshLabel.fontSize = Mathf.Min(refreshLabel.fontSize, 18f);
+            refreshLabel.enableAutoSizing = false;
+            ((RectTransform)refreshLabel.transform).sizeDelta = r.sizeDelta;
+        }
+        footerPos = f.anchoredPosition; footerSize = f.sizeDelta; footerSaved = true;
+        go.SetActive(false);
+    }
+
+    private void ShowRefresh(bool show, MissionManager missions)
+    {
+        if (refreshButton == null) BuildRefreshButton();
+        if (refreshButton == null) return;
+        Show(refreshButton.gameObject, show);
+        // The footer message makes room for the button.
+        if (footerSaved)
+        {
+            var f = (RectTransform)footerText.transform;
+            f.sizeDelta = show ? new Vector2(footerSize.x - 170f, footerSize.y) : footerSize;
+            f.anchoredPosition = show ? new Vector2(footerPos.x - 85f, footerPos.y) : footerPos;
+        }
+        if (!show) return;
+        int left = missions.RefreshesLeft;
+        refreshButton.interactable = left > 0;
+        if (refreshLabel != null) refreshLabel.text = "REFRESH  " + left + "/" + missions.RefreshesPerDay;
     }
 
     private static void Listen(Button b, UnityEngine.Events.UnityAction action)
@@ -174,6 +248,7 @@ public class VanComputer : MonoBehaviour
         var missions = MissionManager.Instance;
         var shop = ShopManager.Instance;
         bool online = missions != null && missions.IsSpawned;
+        if (online) FollowSharedView(missions);
 
         // Money and today's quota (profit made since leaving the factory / needed).
         moneyText.text = game != null && game.IsSpawned
@@ -200,6 +275,7 @@ public class VanComputer : MonoBehaviour
         Show(activePanel, online && !menuTab && busy);
         Show(deliveryPage, pageOpen);
         Show(jobsPanel, online && !menuTab && !busy && !pageOpen && !factoryLock);
+        ShowRefresh(online && !menuTab && !busy && !pageOpen && !factoryLock, missions);
         if (printedMap != null) printedMap.SetActive(busy && missions.MapPrinted);
 
         if (shopOpen) RefreshShop(shop);
@@ -268,7 +344,7 @@ public class VanComputer : MonoBehaviour
         activeTitle.text = "HOUSE " + m.House + "  -  " + m.TypeName;
         string progress = m.Type == MissionType.Deliver
             ? "\nOn the drop pad: " + missions.DoneCount + "/" + m.PackageCount
-            : "\nThe box is on the drop pad: put it on a shelf";
+            : "\nBoxes on van shelves: " + missions.ReturnStowed + "/" + m.PackageCount;
         activeDetails.text = "Packages: " + m.PackagesText + "\nDistance: " + m.DistanceText + "\nDifficulty: " + m.DifficultyText + progress;
         activeTimer.text = MissionData.Clock(missions.TimeLeft);
         activeReward.text = "Pays " + GameState.FormatMoney(m.Reward);

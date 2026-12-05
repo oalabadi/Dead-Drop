@@ -6,7 +6,7 @@ using UnityEngine;
 public struct LobbyMember : INetworkSerializable, IEquatable<LobbyMember>
 {
     public ulong ClientId;
-    public int Costume;   // equipped costume id (-1 = default look)
+    public FixedString128Bytes Costume;   // what they wear (Outfit string, "" = default look)
     public FixedString32Bytes Name;
     public int Ping;   // ms to the host (host = 0)
 
@@ -18,7 +18,7 @@ public struct LobbyMember : INetworkSerializable, IEquatable<LobbyMember>
         s.SerializeValue(ref Ping);
     }
 
-    public bool Equals(LobbyMember o) => ClientId == o.ClientId && Costume == o.Costume && Name.Equals(o.Name) && Ping == o.Ping;
+    public bool Equals(LobbyMember o) => ClientId == o.ClientId && Costume.Equals(o.Costume) && Name.Equals(o.Name) && Ping == o.Ping;
 }
 
 // Who's on the invite page (main menu scene) and what they're wearing. The host keeps the list;
@@ -44,7 +44,7 @@ public class LobbyState : NetworkBehaviour
             NetworkManager.OnClientConnectedCallback += Add;
             NetworkManager.OnClientDisconnectCallback += Remove;
         }
-        SetInfoRpc(SaveSystem.LoadCostumes().equipped, new FixedString32Bytes(PlayerName.Get()));   // "" = no name typed
+        SetInfoRpc(new FixedString128Bytes(SaveSystem.LoadCostumes().outfit ?? ""), new FixedString32Bytes(PlayerName.Get()));   // "" = no name typed
     }
 
     public override void OnNetworkDespawn()
@@ -57,7 +57,7 @@ public class LobbyState : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void SetInfoRpc(int costume, FixedString32Bytes name, RpcParams rpcParams = default)
+    private void SetInfoRpc(FixedString128Bytes costume, FixedString32Bytes name, RpcParams rpcParams = default)
     {
         ulong id = rpcParams.Receive.SenderClientId;
         name = new FixedString32Bytes(PlayerName.Resolve(name.ToString(), id));
@@ -92,17 +92,23 @@ public class LobbyState : NetworkBehaviour
             }
     }
 
+    // Local player: changed clothes in the locker / shop.
+    public void SetMyOutfit()
+    {
+        if (IsSpawned) SetInfoRpc(new FixedString128Bytes(SaveSystem.LoadCostumes().outfit ?? ""), new FixedString32Bytes(PlayerName.Get()));
+    }
+
     // Local player: show a new name to everyone right away (typed on the invite page).
     public void SetMyName(string typed)
     {
-        if (IsSpawned) SetInfoRpc(SaveSystem.LoadCostumes().equipped, new FixedString32Bytes(PlayerName.Clean(typed)));
+        if (IsSpawned) SetInfoRpc(new FixedString128Bytes(SaveSystem.LoadCostumes().outfit ?? ""), new FixedString32Bytes(PlayerName.Clean(typed)));
     }
 
     private void Add(ulong id)
     {
         for (int i = 0; i < members.Count; i++)
             if (members[i].ClientId == id) return;
-        members.Add(new LobbyMember { ClientId = id, Costume = -1, Name = new FixedString32Bytes(PlayerName.Resolve("", id)) });
+        members.Add(new LobbyMember { ClientId = id, Name = new FixedString32Bytes(PlayerName.Resolve("", id)) });
     }
 
     private void Remove(ulong id)

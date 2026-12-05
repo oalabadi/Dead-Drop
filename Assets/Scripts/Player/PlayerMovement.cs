@@ -155,6 +155,9 @@ public class PlayerMovement : MonoBehaviour
             var other = overlaps[i];
             if (other == controller || other.transform.IsChildOf(transform))
                 continue;
+            // other players: walk right through each other
+            if (other is CharacterController || other.gameObject.layer == gameObject.layer)
+                continue;
             if (!Physics.ComputePenetration(probe, probe.transform.position, probe.transform.rotation,
                                             other, other.transform.position, other.transform.rotation, out var dir, out float dist))
                 continue;

@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2663237355615718882}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -41,7 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 154054816385578719}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -73,7 +73,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6550325953555696942}
   - component: {fileID: 6367467315965225236}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Briefs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -180,7 +180,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 883263860365180796}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Spine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -215,7 +215,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5934741466912962944}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -246,7 +246,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1691563901777968694}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -278,7 +278,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7700508983297922519}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Hips
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -312,7 +312,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6068386523539842183}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightUpperArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -344,7 +344,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4495858375046599438}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_HandSocket_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -376,7 +376,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1690688199541537954}
   - component: {fileID: 3511219534111848703}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cloth_Undershirt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -483,7 +483,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2601261639091715557}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_HandSocket_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -515,7 +515,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2032540175483483401}
   - component: {fileID: 5391457681879795836}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Thigh_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -622,7 +622,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 218095869538426954}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftUpperArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -655,7 +655,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4066647364231909737}
   - component: {fileID: 8895788174960960878}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Neck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -763,7 +763,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8826739820226662383}
   - component: {fileID: 2355675330295164302}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cloth_Boots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -871,7 +871,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4005172337908074860}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightLowerArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -904,7 +904,7 @@ GameObject:
   m_Component:
   - component: {fileID: 900943261249229271}
   - component: {fileID: 2188612280512781477}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Thumb_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1012,7 +1012,7 @@ GameObject:
   m_Component:
   - component: {fileID: 244777634019068368}
   - component: {fileID: 1171103347313356885}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1089,7 +1089,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7423759634972607510}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_CameraPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1120,7 +1120,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5269752434233937141}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftUpperLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1153,7 +1153,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8610530387851298401}
   - component: {fileID: 8430855745209763004}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Thumb_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1260,7 +1260,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1937897886208772177}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftLowerLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1292,7 +1292,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6398112805110761414}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Neck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1324,7 +1324,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1177128654800944110}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_BackCarrySocket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1356,7 +1356,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5451359338325852704}
   - component: {fileID: 6248390047312365987}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Shin_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1463,7 +1463,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1375282284776525294}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_Rig
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1496,7 +1496,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4053268910650345270}
   - component: {fileID: 5177112123773851614}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_UpperArm_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1604,7 +1604,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5717579931690387057}
   - component: {fileID: 8450238315751711192}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cloth_Tee
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1712,7 +1712,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4297034243779426847}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1745,7 +1745,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2754217286808133224}
   - component: {fileID: 1587804235306426090}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Hand_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1853,7 +1853,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3164538551983151404}
   - component: {fileID: 2623706082907121549}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Forearm_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1960,7 +1960,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7519245633634817674}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightUpperLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1993,7 +1993,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2896310062139898456}
   - component: {fileID: 2080353764191903944}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Hand_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2101,7 +2101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5387487065070874298}
   - component: {fileID: 2158754291246515764}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cloth_Hair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2209,7 +2209,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8599990205967333942}
   - component: {fileID: 5841344741242951353}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_UpperArm_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2317,7 +2317,7 @@ GameObject:
   m_Component:
   - component: {fileID: 739253376690443594}
   - component: {fileID: 2318812671293546020}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Foot_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2425,7 +2425,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3227933448492330454}
   - component: {fileID: 3541679100659716314}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Torso
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2533,7 +2533,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3895746211305336985}
   - component: {fileID: 1932507361687234932}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cloth_Pants
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2641,7 +2641,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1599177158798704611}
   - component: {fileID: 928478320414430604}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Forearm_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2749,7 +2749,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5593205554495072272}
   - component: {fileID: 569252665854826293}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Shin_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2857,7 +2857,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6302947285436325714}
   - component: {fileID: 5324110294909795398}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Thigh_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2964,7 +2964,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1940017735814027714}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2997,7 +2997,7 @@ GameObject:
   m_Component:
   - component: {fileID: 137747186047665420}
   - component: {fileID: 3100283079445568237}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3105,7 +3105,7 @@ GameObject:
   m_Component:
   - component: {fileID: 885737796167946625}
   - component: {fileID: 8502304467504818162}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Body_Foot_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3212,7 +3212,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4223254625410126827}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RightLowerLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3244,7 +3244,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2049063925770177599}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: LeftLowerArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}

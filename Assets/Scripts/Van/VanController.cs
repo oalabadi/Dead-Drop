@@ -149,7 +149,7 @@ public class VanController : NetworkBehaviour
     private readonly NetworkVariable<float> gearHealth = new NetworkVariable<float>(100f);
     private readonly NetworkVariable<float> engineHealth = new NetworkVariable<float>(100f);
     private readonly NetworkVariable<float> fuel = new NetworkVariable<float>(40f);
-    private float fuelExact;   // host: precise amount, the synced one updates in small steps
+    public float fuelExact;   // host: precise amount, the synced one updates in small steps
 
     private Rigidbody body;
     private DriverInput input;
@@ -345,6 +345,7 @@ public class VanController : NetworkBehaviour
         {
             DamageEngine((deltaV - crashThreshold) * engineCrashDamage);
             Crashed?.Invoke(deltaV - crashThreshold);
+            if (Time.time - lastCrashSound > 0.4f) { lastCrashSound = Time.time; CrashSoundRpc(deltaV - crashThreshold); }
         }
     }
 
@@ -620,6 +621,12 @@ public class VanController : NetworkBehaviour
 
     [Rpc(SendTo.Everyone)]
     private void RecoveredRpc() => Toast.Show("The van was recovered", new Color(1f, 0.85f, 0.4f));
+
+    private float lastCrashSound = -10f;
+
+    [Rpc(SendTo.Everyone)]
+    private void CrashSoundRpc(float severity) =>
+        Sfx.PlayAt("Van_Crash", transform.position, Mathf.Clamp01(0.5f + severity * 0.1f), 6f, 90f, 0.08f);
 
     // Host: put the van somewhere else, stopped; loose things inside keep their spot in it.
     private void MoveWithCargo(Vector3 newPos, Quaternion newRot)

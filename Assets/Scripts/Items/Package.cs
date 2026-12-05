@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -30,9 +31,38 @@ public class Package : NetworkBehaviour
     public void MarkDelivered() { if (IsServer) delivered.Value = true; }
 
     private Interactable interactable;
+    private TextMeshPro label;
+    private Renderer[] renderers;
+    private int shownPercent = -1;
+
     private void LateUpdate()
     {
         if (delivered.Value && interactable != null && interactable.CanInteract) interactable.CanInteract = false;
+        UpdateLabel();
+    }
+
+    // A damaged box shows how much is left ("64%") while it lies around, so a smaller pay isn't a surprise.
+    private void UpdateLabel()
+    {
+        var cam = Camera.main;
+        bool show = IsSpawned && IsDamaged && item.State == ItemState.Loose && cam != null
+                    && (cam.transform.position - transform.position).sqrMagnitude < 100f;
+        if (!show)
+        {
+            if (label != null && label.gameObject.activeSelf) label.gameObject.SetActive(false);
+            return;
+        }
+        if (label == null) label = FloatingLabel.Make(name + " Health");
+        if (!label.gameObject.activeSelf) label.gameObject.SetActive(true);
+        int percent = Mathf.RoundToInt(Health01 * 100f);
+        if (percent != shownPercent) { shownPercent = percent; label.text = percent + "%"; }
+        FloatingLabel.PlaceAbove(label, transform, renderers, cam, 0.2f);
+    }
+
+    public override void OnDestroy()
+    {
+        if (label != null) Destroy(label.gameObject);
+        base.OnDestroy();
     }
     private CarryItem item;
 
@@ -42,7 +72,7 @@ public class Package : NetworkBehaviour
     public bool IsDamaged => health.Value < maxHealth - 0.5f;
     public CarryItem Item => item;
 
-    private void Awake() { item = GetComponent<CarryItem>(); interactable = GetComponent<Interactable>(); }
+    private void Awake() { item = GetComponent<CarryItem>(); interactable = GetComponent<Interactable>(); renderers = GetComponentsInChildren<Renderer>(); }
 
     public override void OnNetworkSpawn()
     {

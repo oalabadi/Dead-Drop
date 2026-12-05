@@ -22,6 +22,7 @@ public static class TeamItems
             if (item.TryGetComponent<Pistol>(out var gun)) s.rounds = gun.Ammo;
             if (item.TryGetComponent<MeleeWeapon>(out var melee)) s.condition = melee.Condition01;
             if (item.TryGetComponent<PartCondition>(out var part)) s.condition = part.Health01;
+            if (item.TryGetComponent<SparePart>(out var crate)) s.condition = crate.Health01;
             list.Add(s);
         }
         return list.ToArray();
@@ -47,6 +48,7 @@ public static class TeamItems
             if (obj.TryGetComponent<Pistol>(out var gun)) gun.SetAmmo(s.rounds);
             if (obj.TryGetComponent<MeleeWeapon>(out var melee)) melee.SetCondition(s.condition);
             if (obj.TryGetComponent<PartCondition>(out var part)) part.SetHealth01(s.condition);
+            if (obj.TryGetComponent<SparePart>(out var crate)) crate.SetHealth01(s.condition > 0f ? s.condition : 1f);
         }
     }
 

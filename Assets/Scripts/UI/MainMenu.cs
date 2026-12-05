@@ -4,14 +4,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Main menu: PLAY / COSTUMES / SETTINGS / EXIT.
+// Main menu: PLAY / COSTUMES (LOCKER, SHOP) / SETTINGS / EXIT.
 // PLAY -> CREATE (pick one of 3 save slots) or JOIN (type a code).
 // Creating or joining opens the invite page: the join code, and everyone standing next to the van.
 // The host presses START to take the group into the game.
 // Opening a page slides the main column a bit to the left and dims it; the arrow (or Esc) goes back.
 public class MainMenu : MonoBehaviour
 {
-    private enum Page { Main, Play, Slots, Lobby, Costumes, CostumeShop, Settings }
+    private enum Page { Main, Play, Slots, Lobby, Costumes, CostumeShop, Locker, Settings }
 
     [Header("Main column")]
     [SerializeField] private RectTransform mainColumn;
@@ -56,6 +56,10 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private CanvasGroup customizePage;
     [SerializeField] private Button costumeShopButton;
     [SerializeField] private CanvasGroup costumeShopPage;
+    [SerializeField] private Button lockerButton;
+    [SerializeField] private CanvasGroup lockerPage;
+    [Tooltip("DEAD DROP at the top; hidden on the locker and shop (they use the whole screen).")]
+    [SerializeField] private TMP_Text gameTitle;
 
     [Header("Other pages")]
     [SerializeField] private CanvasGroup settingsPage;
@@ -103,6 +107,7 @@ public class MainMenu : MonoBehaviour
             });
         }
         if (costumeShopButton != null) costumeShopButton.onClick.AddListener(() => Open(Page.CostumeShop));
+        if (lockerButton != null) lockerButton.onClick.AddListener(() => Open(Page.Locker));
         foreach (var b in backButtons)
             if (b != null) b.onClick.AddListener(Back);
         if (settings != null)
@@ -155,7 +160,7 @@ public class MainMenu : MonoBehaviour
         if (!string.IsNullOrEmpty(GameLaunch.LastError)) Open(Page.Play);
     }
 
-    private CanvasGroup[] Pages() => new[] { playPage, slotsPage, lobbyPage, customizePage, costumeShopPage, settingsPage };
+    private CanvasGroup[] Pages() => new[] { playPage, slotsPage, lobbyPage, customizePage, costumeShopPage, lockerPage, settingsPage };
 
     private void Open(Page next)
     {
@@ -174,7 +179,7 @@ public class MainMenu : MonoBehaviour
             case Page.Settings: if (settings != null) settings.Hide(); else Open(Page.Main); break;   // Closed -> Main
             case Page.Slots: Open(Page.Play); break;
             case Page.Lobby: GameLaunch.LeaveLobby(); Open(Page.Play); break;
-            case Page.CostumeShop: Open(Page.Costumes); break;
+            case Page.CostumeShop: case Page.Locker: Open(Page.Costumes); break;
             default: Open(Page.Main); break;
         }
     }
@@ -210,7 +215,8 @@ public class MainMenu : MonoBehaviour
     private void Update()
     {
         bool confirmOpen = confirmPanel != null && confirmPanel.gameObject.activeSelf;
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !RebindButton.IsRebinding)
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !RebindButton.IsRebinding
+            && !ChatBox.Typing && ChatBox.ClosedFrame < Time.frameCount - 1)
         {
             if (confirmOpen) ShowConfirm(false);
             else if (page != Page.Main) Back();
@@ -222,7 +228,9 @@ public class MainMenu : MonoBehaviour
         bool onMain = page == Page.Main;
         mainColumn.anchoredPosition = Vector2.Lerp(mainColumn.anchoredPosition, home + Vector2.left * (onMain ? 0f : slideLeft), k);
         // On the invite page the main column hides completely (the players stand there).
-        mainGroup.alpha = Mathf.Lerp(mainGroup.alpha, onMain ? 1f : page == Page.Lobby ? 0f : dimmed, k);
+        bool fullPage = page == Page.Lobby || page == Page.Locker || page == Page.CostumeShop;
+        mainGroup.alpha = Mathf.Lerp(mainGroup.alpha, onMain ? 1f : fullPage ? 0f : dimmed, k);
+        if (gameTitle != null) gameTitle.alpha = Mathf.Lerp(gameTitle.alpha, page == Page.Locker || page == Page.CostumeShop ? 0f : 1f, k);
         mainGroup.interactable = onMain;
         mainGroup.blocksRaycasts = onMain;
 
@@ -231,6 +239,7 @@ public class MainMenu : MonoBehaviour
         Animate(lobbyPage, page == Page.Lobby, k);
         Animate(customizePage, page == Page.Costumes, k);
         Animate(costumeShopPage, page == Page.CostumeShop, k);
+        Animate(lockerPage, page == Page.Locker, k);
         Animate(settingsPage, page == Page.Settings, k);
     }
 
@@ -297,6 +306,7 @@ public class MainMenu : MonoBehaviour
             case Page.Lobby: return lobbyPage;
             case Page.Costumes: return customizePage;
             case Page.CostumeShop: return costumeShopPage;
+            case Page.Locker: return lockerPage;
             case Page.Settings: return settingsPage;
             default: return null;
         }

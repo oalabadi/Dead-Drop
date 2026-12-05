@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 
 // Main menu: shows everyone in the lobby as a character standing next to the van, each with
-// their own costume (costumes don't exist yet; ApplyCostume is where they'll be put on).
+// their own outfit.
 public class LobbyView : MonoBehaviour
 {
     [SerializeField] private GameObject characterPrefab;
@@ -12,7 +12,7 @@ public class LobbyView : MonoBehaviour
     [SerializeField] private Transform[] standPoints;
 
     private readonly Dictionary<ulong, GameObject> shown = new Dictionary<ulong, GameObject>();
-    private readonly Dictionary<ulong, int> shownCostume = new Dictionary<ulong, int>();
+    private readonly Dictionary<ulong, string> shownCostume = new Dictionary<ulong, string>();
     private readonly HashSet<ulong> seen = new HashSet<ulong>();
 
     private void LateUpdate()
@@ -34,14 +34,15 @@ public class LobbyView : MonoBehaviour
                     body = Instantiate(characterPrefab, standPoints[i].position, standPoints[i].rotation, transform);
                     body.name = "Lobby Player " + m.ClientId;
                     shown[m.ClientId] = body;
-                    shownCostume[m.ClientId] = int.MinValue;
+                    shownCostume[m.ClientId] = null;
                 }
                 body.transform.SetPositionAndRotation(standPoints[i].position, standPoints[i].rotation);
-                ShowName(body, m.Name.ToString(), m.ClientId == nm.LocalClientId, m.Ping);
-                if (shownCostume[m.ClientId] != m.Costume)
+                ShowName(body, m.Name.ToString(), m.ClientId == nm.LocalClientId, m.Ping, m.ClientId);
+                string costume = m.Costume.ToString();
+                if (shownCostume[m.ClientId] != costume)
                 {
-                    ApplyCostume(body, m.Costume);
-                    shownCostume[m.ClientId] = m.Costume;
+                    ApplyCostume(body, costume);
+                    shownCostume[m.ClientId] = costume;
                 }
             }
         }
@@ -60,7 +61,7 @@ public class LobbyView : MonoBehaviour
     [SerializeField] private float nameHeight = 2.1f;
 
     // Name above the character; your own is yellow fading to orange.
-    private void ShowName(GameObject body, string name, bool mine, int ping)
+    private void ShowName(GameObject body, string name, bool mine, int ping, ulong clientId)
     {
         var t = body.transform.Find("Name Tag");
         TextMeshPro label;
@@ -103,8 +104,18 @@ public class LobbyView : MonoBehaviour
         string ms = ping + "ms";
         if (pingLabel.text != ms) pingLabel.text = ms;
         pingLabel.transform.rotation = label.transform.rotation;
+
+        // mic over the name while they talk
+        var mt = label.transform.Find("Mic");
+        var mic = mt != null ? mt.gameObject : MicIcon.Make(label.transform, 0.36f);
+        MicIcon.Show(mic, VoiceChat.Instance != null && VoiceChat.Instance.IsSpeaking(clientId));
     }
 
-    // Placeholder: costumes come later. -1 = the default worker look.
-    private static void ApplyCostume(GameObject body, int costume) { }
+    // Their outfit from the locker / shop.
+    private static void ApplyCostume(GameObject body, string costume)
+    {
+        var a = body.GetComponent<OutfitApplier>();
+        if (a == null) a = body.AddComponent<OutfitApplier>();
+        a.Apply(Outfit.Parse(costume));
+    }
 }
