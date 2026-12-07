@@ -67,7 +67,6 @@ Every versions so far.
 
 - **Tutorial board** in the van with a paper for each role.
 - **RADAR tab** on the van computer with a live view of the players.
-- **Walkie-talkie voice.**
 - **Shop icons** and new sounds.
 - Player collision fix, settings cleanup and lots of fixes.
 
