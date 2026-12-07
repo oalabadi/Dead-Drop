@@ -16,6 +16,8 @@ It's still early and still in development, so expect bugs, but it's very playabl
 
 > **Heads up:** Dead Drop is still in development. Expect bugs, weird physics moments and things that change between versions. If something breaks, tell me what happened and I'll fix it.
 
+Every version so far is in **[RELEASES](RELEASES.md)**.
+
 ## What's new in v0.1.92
 
 - **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
