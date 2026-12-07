@@ -5,92 +5,89 @@ Every versions so far.
 ## v0.1.92
 
 - **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
-- **The item in your hand** gets a bigger slot.
-- **The cheat console** opens with F5 now.
-- Reviving someone with cheats after a game over brings the game back.
 
 ## v0.1.91
+### New QoL features.
 
-- **Cheats.** The host turns them on in the lobby, then the `` ` `` key opens the console in game: kill, revive, money, heal, stamina, invincible, fly, noclip, speed and explode.
-- **A light VHS look** and less film grain. Both can be turned off in Settings > General.
-- The van in the main menu sits on the road now.
+- **Cheats commands.** The host can toggle cheats in the lobby. Press F5 and type "help" to see the available commands.
+- **VHS look.** More effects.
 
 ## v0.1.9: The HUD Update
+### This is much better than before.
 
-- **A new HUD.** New fonts, health and stamina with a heartbeat, a new hotbar, a compass that points to the van and the house, boxed key prompts, sliding pop-ups and red screen edges when you're hurt.
-- **Van controls fold away** with F1.
-- **New main menu.** A rainy road at night under a flickering street lamp. Keep an eye on it.
-- **New pause menu** over a blurred game, with an **UNSTUCK** button.
+- **A new HUD.** New fonts, health and stamina, a new hotbar, improved the compass, sliding popups and more.
+- **Hiding the van's controls** by pressing F1.
+- **New main menu.** Rainy road under a street lamp.
+- **New pause menu**, with an **UNSTUCK** button.
 - **Player names show through walls.**
-- **MAP tab** on the van computer.
-- **Chat says** when someone joins, leaves, dies or gets revived.
-- **Dead players** see each other on the left and get their own chat and voice.
-- **Rush jobs are gone.**
+- **MAP tab** on the computer.
+- **Dead players** now chat and talk with each other.
+- **Rush jobs are gone.** I hate it.
 - Lots of fixes.
 
 ## v0.1.86
 
-- **Upgrades show what the next tier gives.**
-- **Van horn on Q**, it plays while you hold it.
-- **X turns the engine on and off.** The dash goes dark with it off.
-- **Missing engine or gearbox shows 0%.**
-- **New van door sounds.**
-- Windows build.
+- **Upgrades show what the next tier gives.** Before you just blindly upgrade.
+- **Van horn on Q.** It's not a game without a horn.
+- **'X' turns the engine on and off.**
 
 ## v0.1.85
+### Lots and lots of fixes and improvemens
 
-- **Heavy crates.** Slow to carry alone, much faster with a teammate next to you.
-- **Fragile boxes.** Break easier, pay a bonus if they arrive in one piece.
-- **Rush jobs.** Less time, more pay.
-- **Customers.** Each job shows he, she or unknown, some leave a note, and every delivery gets a 1 to 5 star rating with tips.
-- **Daily events.** Power outage, thick fog, rain or payday, shown when you leave the factory.
-- **Strange things at night.** Knocks, doorbells, lights, someone watching...
-- **Van radio (T).**
-- **Scrap piles** to grab for cash.
+- **Heavy crates.** New fourth size.
+- **Fragile boxes.** Break easier, pay a bonus if they arrive in "one piece".
+- **Rush jobs.** Less time but pays more.
+- **Customers.** Each job shows the customer's gender, some leave a note, and every delivery gets a 1 to 5 star rating with tips. Now it's a little op, so I might nerf it later...
+- **Daily events.** Power outage, thick fog, rain or payday. Or just a normal day.
+- **Strange events.** Knocks, doorbells, lights, and someone watching...
+- **Van radio (T).** Probably will use it for monsters.
+- **Scrap piles**, they give a little money.
 - **End of day awards.**
-- **Factory respawn.** Die in the Factory and you're back in the van after 5 seconds.
-- **Footpaths and yards block the van.**
-- **New patch notes page** in the main menu.
-- Fixed respawning on the van roof and rain inside the van.
+- **Factory respawn.** Kill your friends as many as you want.
+- Fixed respawning on the van roof sometimes and rain inside the van.
 
 ## v0.1.8: The City Update
+### The first Major Update. And also the City map.
 
-- **A new map, the City.** Modern houses, a park, apartments and a store.
-- **Jobs on other maps.** In the Forest you get City jobs too, and the other way around. A blue beam lights up the road to take.
-- **On-foot houses.** Park the van, grab the boxes and walk. Footpaths in the Forest, Mercer Court and Hill Terrace in the City. They pay a little more.
-- **The blue circle on the printed map** sits exactly on the house number.
-- **A darker look** for the Forest and the City.
-- **Voice volume per player** in the pause menu and the lobby.
-- **Patch notes page**, and CREATE is now HOST.
+- **Jobs on other maps.** You can travel between maps mid game.
+- **Foot only houses.** Now you really have to walk, alone.
+- **Fixed the blue circle on the map** now it sits exactly on the house number.
+- **A darker vibe**.
+- **Voice volume per player**, so "great" mics can be lowered.
+- **Patch notes page**.
 
 ## v0.1.7: The Role Update
+### Now you are officially an employee.
 
-- **Tutorial board** in the van with a paper for each role.
-- **RADAR tab** on the van computer with a live view of the players.
+- **Tutorial board** in the van with a description for each role.
+- **Player's POV** in the Radar tap.
 - **Shop icons** and new sounds.
 - Player collision fix, settings cleanup and lots of fixes.
 
 ## v0.1.6: Customization and Voice Chat Update
+### Might be the best update for you all.
 
-- **Outfits.** Locker and Shop pages with a live preview, hair, shirts, pants and shoes, 16 new items and a maid outfit.
+- **Outfits.** Locker and Shop pages, hair, shirts, pants and shoes, 16 new items and a maid outfit. Good luck getting that maid outfit.
 - **Voice chat** (open mic or push to talk) and **text chat**.
-- **Sounds.** Footsteps, the van's engine, gears and crashes, missions and the shop.
-- **Smoother axe and shovel swings**, a new pistol magazine, fog and brighter street lamps.
+- **Sounds** for footsteps, van's engine and crashes, missions and the shop.
+- **Smoother axe and shovel swings**, a new pistol magazine(it transforms into magazine when you pick two ammo boxes), fog and brighter street lamps.
 - Lots of fixes.
 
 ## v0.1.5: The Forest Update
+### The factory is alive now.
 
 - **Two maps, the Factory and the Forest**, with travel between them and a full day.
-- **Revive Machine.** Carry it, place it and bring dead players back.
+- **Revive Machine.** Bring your friends back to life, factory's magic, am I right?
 - **New shop and upgrades.** Fuel economy, storage, radar, stamina and health.
 - **A beam at the Factory** when the quota is met.
-- Engine and gearbox are fixed at the end of every day.
+- Engine and gearbox are fixed at the end of every day. Factory's magic.
 
 ## v0.1.0: The First Version
+### The beginning. You know, just the essentials.
 
 - **The van.** Manual gearbox, clutch, fuel, and engine and gearbox health.
-- **Online co-op** for up to 4 players with a lobby and join codes.
+- **Online coop** for up to 4 players.
 - **Seats.** Driver, passenger, computer and delivery.
 - **The van computer** with deliveries and a shop.
-- **Packages, shelves, fuel cans** and spare parts.
-- **Save slots** and a main menu with settings.
+- **Packages, shelves, fuel cans** and van parts.
+- **Save slots** and a main menu.
