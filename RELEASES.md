@@ -1,6 +1,6 @@
 # Dead Drop Releases
 
-Every version so far, newest first.
+Every versions so far.
 
 ## v0.1.92
 
@@ -15,7 +15,7 @@ Every version so far, newest first.
 - **A light VHS look** and less film grain. Both can be turned off in Settings > General.
 - The van in the main menu sits on the road now.
 
-## v0.1.9, The HUD Update
+## v0.1.9: The HUD Update
 
 - **A new HUD.** New fonts, health and stamina with a heartbeat, a new hotbar, a compass that points to the van and the house, boxed key prompts, sliding pop-ups and red screen edges when you're hurt.
 - **Van controls fold away** with F1.
@@ -53,7 +53,7 @@ Every version so far, newest first.
 - **New patch notes page** in the main menu.
 - Fixed respawning on the van roof and rain inside the van.
 
-## v0.1.8, The City Update
+## v0.1.8: The City Update
 
 - **A new map, the City.** Modern houses, a park, apartments and a store.
 - **Jobs on other maps.** In the Forest you get City jobs too, and the other way around. A blue beam lights up the road to take.
@@ -63,7 +63,7 @@ Every version so far, newest first.
 - **Voice volume per player** in the pause menu and the lobby.
 - **Patch notes page**, and CREATE is now HOST.
 
-## v0.1.7, The Role Update
+## v0.1.7: The Role Update
 
 - **Tutorial board** in the van with a paper for each role.
 - **RADAR tab** on the van computer with a live view of the players.
@@ -71,7 +71,7 @@ Every version so far, newest first.
 - **Shop icons** and new sounds.
 - Player collision fix, settings cleanup and lots of fixes.
 
-## v0.1.6, The Customization Update
+## v0.1.6: Customization and Voice Chat Update
 
 - **Outfits.** Locker and Shop pages with a live preview, hair, shirts, pants and shoes, 16 new items and a maid outfit.
 - **Voice chat** (open mic or push to talk) and **text chat**.
@@ -79,7 +79,7 @@ Every version so far, newest first.
 - **Smoother axe and shovel swings**, a new pistol magazine, fog and brighter street lamps.
 - Lots of fixes.
 
-## v0.1.5, The Forest Update
+## v0.1.5: The Forest Update
 
 - **Two maps, the Factory and the Forest**, with travel between them and a full day.
 - **Revive Machine.** Carry it, place it and bring dead players back.
@@ -87,7 +87,7 @@ Every version so far, newest first.
 - **A beam at the Factory** when the quota is met.
 - Engine and gearbox are fixed at the end of every day.
 
-## v0.1.0, The First Version
+## v0.1.0: The First Version
 
 - **The van.** Manual gearbox, clutch, fuel, and engine and gearbox health.
 - **Online co-op** for up to 4 players with a lobby and join codes.
