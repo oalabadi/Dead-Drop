@@ -2,7 +2,7 @@
 
 Dead Drop is a co-op horror delivery game for up to 4 players that I'm making on my own. You and your crew live out of a beat up van, take delivery jobs from the computer in the back, and drive packages to houses in the middle of the night.
 
-It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.1.91, The HUD Update**.
+It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.1.92, The HUD Update**.
 
 ![A street in the City at night](Media/Screenshots/city-street.png)
 
@@ -15,6 +15,13 @@ It's still early and still in development, so expect bugs, but it's very playabl
 3. One of you presses PLAY, then HOST, and sends the join code to the others. Everyone else presses PLAY, types the code and hits JOIN.
 
 > **Heads up:** Dead Drop is still in development. Expect bugs, weird physics moments and things that change between versions. If something breaks, tell me what happened and I'll fix it.
+
+## What's new in v0.1.92
+
+- **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
+- **The item in your hand** gets a bigger slot.
+- **The cheat console** opens with F5 now.
+- Reviving someone with cheats after a game over brings the game back.
 
 ## What's new in v0.1.91
 
@@ -141,8 +148,8 @@ The map you print from the van for a City job looks like this:
 
 ### Settings and saves
 - 3 save slots, saved between deliveries.
-- Graphics presets, every key can be rebound, mic and voice settings.
-- Cheats the host can turn on in the lobby (the `` ` `` key opens the console in game, `help` lists the commands).
+- Graphics presets, every key can be rebound, separate master, vehicle, SFX and rain volume, mic and voice settings.
+- Cheats the host can turn on in the lobby (F5 opens the console in game, `help` lists the commands).
 
 ## What's next
 - Monsters. The main point of the game.
