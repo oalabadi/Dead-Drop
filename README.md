@@ -18,20 +18,8 @@ It's still early and still in development, so expect bugs, but it's very playabl
 
 Every version so far is in **[RELEASES](RELEASES.md)**.
 
-## What's new in v0.1.92
 
-- **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
-- **The item in your hand** gets a bigger slot.
-- **The cheat console** opens with F5 now.
-- Reviving someone with cheats after a game over brings the game back.
-
-## What's new in v0.1.91
-
-- **Cheats.** The host turns them on in the lobby, then the `` ` `` key opens the console in game: kill, revive, money, heal, stamina, invincible, fly, noclip, speed and explode. Type `help` for the list.
-- **A light VHS look** and less film grain. Both can be turned off in Settings > General.
-- The van in the main menu sits on the road now.
-
-## What's new in v0.1.9, The HUD Update
+## What's new in The HUD Update (v0.1.9)
 
 - **A new HUD.** New fonts, health and stamina with a heartbeat, a new hotbar, a compass that points to the van and the house, boxed key prompts, sliding pop-ups and red screen edges when you're hurt.
 - **Van controls fold away** with F1.
@@ -153,9 +141,9 @@ The map you print from the van for a City job looks like this:
 - Graphics presets, every key can be rebound, separate master, vehicle, SFX and rain volume, mic and voice settings.
 - Cheats the host can turn on in the lobby (F5 opens the console in game, `help` lists the commands).
 
-## What's next
+## What's next?
 - Monsters. The main point of the game.
-- Animals out on the roads.
+- Animals.
 - The third map.
-- Releasing on Steam.
+- Releasing on Steam, hopefully.
 
