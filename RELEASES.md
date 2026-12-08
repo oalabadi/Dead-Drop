@@ -7,7 +7,7 @@ Every versions so far.
 - **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
 
 ## v0.1.91
-### New QoL features.
+#### New QoL features.
 
 - **Cheats commands.** The host can toggle cheats in the lobby. Press F5 and type "help" to see the available commands.
 - **VHS look.** More effects.
