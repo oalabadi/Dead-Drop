@@ -2,7 +2,7 @@
 
 Dead Drop is a co-op horror delivery game for up to 4 players that I'm making on my own. You and your crew live out of a beat up van, take delivery jobs from the computer in the back, and drive packages to houses in the middle of the night.
 
-It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.1.92, The HUD Update**.
+It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.1.92: The HUD Update**.
 
 ![A street in the City at night](Media/Screenshots/city-street.png)
 
@@ -107,9 +107,8 @@ The map you print from the van for a City job looks like this:
 - Your Discord profile shows which map you're on, the day and the quota.
 
 ### The van
-- Physics driving with a manual gearbox (R, N, 1 to 5). You shift by grabbing the stick with the mouse and moving it.
+- Physics driving with a manual gearbox (R, N, 1 to 5)..
 - Fuel, engine health and gearbox health. Grinding gears, over revving and crashing all wear things down. Spare engines and gearboxes can be swapped under the hood.
-- If the tank runs dry and there's no fuel can around, a 60 second countdown starts. Find a can or the van explodes.
 
 ### Roles
 - **Driver:** drives. Hands on the wheel, right hand on the gear stick when shifting.
