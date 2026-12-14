@@ -21,33 +21,15 @@ Every version so far is in **[RELEASES](RELEASES.md)**.
 
 ## What's new in The Darkness Update (v0.2.0)
 
-- Creatures. Each one hunts in its own way. Some can see you, some can hear you, and one you can't see at all.
-- A creature book next to the van computer. Read it before you go out.
-- It gets worse the longer you stay out. More creatures come out as the day goes on.
-- Fight back with the pistol or the axe, or run them over with the van.
-- The radar beeps when something is close.
-- Roles. Everyone picks a role before leaving the factory, and only the delivery guy can carry packages.
-- A new player model with fingers, and 8 new costumes.
-- Digging spots with buried money, items, or something else.
-- Wrecked cars to loot.
-- New items: energy drink, firecracker and repair kit.
-- The van can break down. The driver has to fix it.
-- Hold left click while driving to grab the gear stick without looking.
-- A tape recorder on the dashboard and a coffee mug at the computer.
-- Dead players stay dead until the revive machine or the end of the day.
-- The compass doesn't mark the house anymore. Use the map.
-- Lots of fixes.
+- **Creatures.**
+- **A creature book** next to the computer.
+- **Roles:** Everyone picks a role before leaving the factory, and only the delivery guy can carry packages.
+- **A new player model.**
+- **Digging spots.**
+- **Loot** in the map.
+- **New items:** energy drink, firecracker and repair kit.
+- **A tape recorder** on the dashboard and a coffee mug at the computer.
 
-## What's new in The City Update (v0.1.8)
-
-- **A new map, the City.** Modern houses, a park and apartments
-
-- **Jobs on other maps.** While you're in the Forest you'll get City jobs too, and the other way around. A blue beam lights up the road you need to take.
-- **On-foot houses.** The van can't reach some houses anymore. Park it, grab the boxes and walk. There are footpaths in the Forest, and in the City there's Mercer Court (a walled courtyard) and Hill Terrace (stairs only). They pay a little more.
-- **The blue circle on the printed map** now sits exactly on the house number.
-- **A darker look** for the Forest and the City. Fog, cold colors, warm lamp light and some film grain.
-- **The technician's hands** actually rest on the keyboard and mouse now.
-- **Voice volume per player.** The pause menu and the lobby show everyone with a slider next to their name, so you can turn your loud friend down.
 
 ## Screenshots
 
