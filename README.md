@@ -8,7 +8,7 @@ It's still early and still in development, so expect bugs, but it's very playabl
 
 ## Play the Game
 
-Download the game on itch.io: [ITCH.IO LINK HERE]
+Download the game on [[ITCH.IO](https://itsthndr.itch.io/dead-drop)]
 
 1. Download the zip and extract it anywhere.
 2. Run `DeadDrop_v0.2.0.exe`.
