@@ -79,23 +79,18 @@ The map you print from the van for a City job looks like this:
 - Fuel, engine health and gearbox health. Grinding gears, over revving and crashing all wear things down. Spare engines and gearboxes can be swapped under the hood.
 
 ### Roles
-- **Driver:** drives. Hands on the wheel, right hand on the gear stick when shifting.
-- **Helper:** reads the map.
-- **Technician:** sits at the computer. Picks jobs, prints maps, shops, buys upgrades, and watches the RADAR tab (players, animals, and black dots that might be something worse). Clicking a player on the radar shows their POV. The MAP tab shows the whole map.
+- **Driver:** drives and fix the van.
+- **Helper:** reads the map, or help carrying packages with the delivery guy.
+- **Technician:** pick deliveries, shop, upgrade and watch the radar. You can also see player's POV and communicate with them.
 - **Delivery Guy:** carries the boxes to the door.
 - There's a tutorial board in the van with a paper for each role.
 
-### Maps
-- **The Factory:** where every day starts and ends.
-- **The Forest:** a town on a plateau above the trees, 59 houses, bridges and tunnels out.
-- **The City:** 63 houses, the park, Mercer Court, Hill Terrace, apartments and a store.
-- Driving into a tunnel takes the whole crew and everything in the van to the next map behind a loading screen.
 
 ### Survival
-- Health and stamina. You can die from falls, the van exploding, and friendly fire.
+- Health and stamina. You can die from falling.
 - Dead players spectate the others and get their own chat and voice. A "HAVE YOU SEEN THIS GUY?" poster with their face shows up in the van.
-- The revive machine brings dead players back, and everyone comes back at the end of the day. Die in the Factory and you respawn in the van after 5 seconds.
-- A 3 slot inventory. Flashlight, pistol (with ammo), axe, shovel and food.
+- The revive machine brings dead players back, and everyone comes back at the end of the day.
+- A 3 slot inventory. Flashlight, pistol, axe, shovel and food.
 
 ### Upgrades
 - Bought on the computer, 3 tiers each: fuel economy, storage (more shelves), radar accuracy, stamina and max health.
