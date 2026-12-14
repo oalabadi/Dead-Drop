@@ -5,20 +5,20 @@ Every versions so far.
 ## v0.2.0: The Darkness Update
 ### The biggest update so far. Creatures are here.
 
-- Creatures. Each one hunts in its own way.
+- Creatures.
 - A creature book next to the van computer.
 - More creatures come out the longer you stay out.
-- Fight back with the pistol, the axe or the van.
-- The radar beeps when something is close.
-- Roles. Only the delivery guy carries packages.
+- Fight back with the pistol, the axe or the van(yeah).
+- The radar beeps when something is close (right now it's annoying cause it beebs too frequent, I might change it in the next patch).
+- Roles. Only the delivery guy carries packages. And other roles, the helper is the most boring for now and I will make it more enjoyable.
 - New player model with fingers, and 8 new costumes.
 - Digging spots and wrecked cars to loot.
 - New items: energy drink, firecracker and repair kit.
-- The van can break down.
+- The van can break down, and the Driver is the only one who can fix it.
 - Grab the gear stick without looking (hold left click).
 - Tape recorder on the dashboard and a coffee mug at the computer.
-- Dead players stay dead until the revive machine or the end of the day.
-- The compass doesn't mark the house anymore.
+- Dead players stay dead until the revive machine or the end of the day. Before they get revived after the next delivery, which is too op.
+- The compass doesn't mark the house anymore, makes the Helper useless.
 - Lots of fixes.
 
 ## v0.1.92
