@@ -2,7 +2,7 @@
 
 Dead Drop is a co-op horror delivery game for up to 4 players that I'm making on my own. You and your crew live out of a beat up van, take delivery jobs from the computer in the back, and drive packages to houses in the middle of the night.
 
-It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.2.0: The Darkness Update**.
+It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.2.1: The Darkness Update**.
 
 ![A street in the City at night](Media/Screenshots/city-street.png)
 
