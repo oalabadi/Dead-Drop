@@ -127,7 +127,6 @@ The map you print from the van for a City job looks like this:
 - Cheats the host can turn on in the lobby (F5 opens the console in game, `help` lists the commands).
 
 ## What's next?
-- Animals.
 - The third map.
 - Releasing on Steam, hopefully.
 
