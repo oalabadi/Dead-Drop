@@ -11,7 +11,7 @@ It's still early and still in development, so expect bugs, but it's very playabl
 Download the game on itch.io: [ITCH.IO LINK HERE]
 
 1. Download the zip and extract it anywhere.
-2. Run `Dead Drop.exe`.
+2. Run `DeadDrop_v0.2.0.exe`.
 3. One of you presses PLAY, then HOST, and sends the join code to the others. Everyone else presses PLAY, types the code and hits JOIN.
 
 > **Heads up:** Dead Drop is still in development. Expect bugs, weird physics moments and things that change between versions. If something breaks, tell me what happened and I'll fix it.
