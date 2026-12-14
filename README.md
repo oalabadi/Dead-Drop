@@ -2,13 +2,13 @@
 
 Dead Drop is a co-op horror delivery game for up to 4 players that I'm making on my own. You and your crew live out of a beat up van, take delivery jobs from the computer in the back, and drive packages to houses in the middle of the night.
 
-It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.1.92: The HUD Update**.
+It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.2.0: The Darkness Update**.
 
 ![A street in the City at night](Media/Screenshots/city-street.png)
 
 ## Play the Game
 
-**[Download Dead Drop v0.1.86 for Windows (.zip)](https://github.com/oalabadi/Dead-Drop/releases/download/v0.1.86/DeadDrop_v0.1.86_Windows.zip)**
+Download the game on itch.io: [ITCH.IO LINK HERE]
 
 1. Download the zip and extract it anywhere.
 2. Run `Dead Drop.exe`.
@@ -19,38 +19,24 @@ It's still early and still in development, so expect bugs, but it's very playabl
 Every version so far is in **[RELEASES](RELEASES.md)**.
 
 
-## What's new in The HUD Update (v0.1.9)
+## What's new in The Darkness Update (v0.2.0)
 
-- **A new HUD.** New fonts, health and stamina with a heartbeat, a new hotbar, a compass that points to the van and the house, boxed key prompts, sliding pop-ups and red screen edges when you're hurt.
-- **Van controls fold away** with F1.
-- **New main menu.** A rainy road at night under a flickering street lamp. Keep an eye on it.
-- **New pause menu** over a blurred game, with an **UNSTUCK** button.
-- **Player names show through walls.**
-- **MAP tab** on the van computer.
-- **Chat says** when someone joins, leaves, dies or gets revived.
-- **Dead players** see each other on the left and get their own chat and voice.
-- **Rush jobs are gone.**
+- Creatures. Each one hunts in its own way. Some can see you, some can hear you, and one you can't see at all.
+- A creature book next to the van computer. Read it before you go out.
+- It gets worse the longer you stay out. More creatures come out as the day goes on.
+- Fight back with the pistol or the axe, or run them over with the van.
+- The radar beeps when something is close.
+- Roles. Everyone picks a role before leaving the factory, and only the delivery guy can carry packages.
+- A new player model with fingers, and 8 new costumes.
+- Digging spots with buried money, items, or something else.
+- Wrecked cars to loot.
+- New items: energy drink, firecracker and repair kit.
+- The van can break down. The driver has to fix it.
+- Hold left click while driving to grab the gear stick without looking.
+- A tape recorder on the dashboard and a coffee mug at the computer.
+- Dead players stay dead until the revive machine or the end of the day.
+- The compass doesn't mark the house anymore. Use the map.
 - Lots of fixes.
-
-## What's new in v0.1.86
-
-- **Heavy crates.** Slow to carry alone, much faster with a teammate next to you.
-- **Fragile boxes.** Break easier, pay a bonus if they arrive in one piece.
-- **Rush jobs.** Less time, more pay.
-- **Customers.** Each job shows he, she or unknown, some leave a note, and every delivery gets a 1 to 5 star rating with tips.
-- **Daily events.** Power outage, thick fog, rain or payday, shown when you leave the factory.
-- **Strange things at night.** Knocks, doorbells, lights, someone watching...
-- **Van horn (Q, hold it) and radio (T).**
-- **X turns the engine on and off.** The dash goes dark with it off.
-- **Upgrades show what the next tier gives.**
-- **Missing engine or gearbox shows 0%.**
-- **New van door sounds.**
-- **Scrap piles** to grab for cash.
-- **End of day awards.**
-- **Factory respawn.** Die in the Factory and you're back in the van after 5 seconds.
-- **Footpaths and yards block the van.**
-- **New patch notes page** in the main menu.
-- Fixed respawning on the van roof and rain inside the van.
 
 ## What's new in The City Update (v0.1.8)
 
@@ -126,7 +112,7 @@ The map you print from the van for a City job looks like this:
 ### Survival
 - Health and stamina. You can die from falls, the van exploding, and friendly fire.
 - Dead players spectate the others and get their own chat and voice. A "HAVE YOU SEEN THIS GUY?" poster with their face shows up in the van.
-- The revive machine brings dead players back, and everyone comes back after a finished delivery or at the factory. Die in the Factory and you respawn in the van after 5 seconds.
+- The revive machine brings dead players back, and everyone comes back at the end of the day. Die in the Factory and you respawn in the van after 5 seconds.
 - A 3 slot inventory. Flashlight, pistol (with ammo), axe, shovel and food.
 
 ### Upgrades
@@ -141,7 +127,6 @@ The map you print from the van for a City job looks like this:
 - Cheats the host can turn on in the lobby (F5 opens the console in game, `help` lists the commands).
 
 ## What's next?
-- Monsters. The main point of the game.
 - Animals.
 - The third map.
 - Releasing on Steam, hopefully.

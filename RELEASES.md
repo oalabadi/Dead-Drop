@@ -2,6 +2,25 @@
 
 Every versions so far.
 
+## v0.2.0: The Darkness Update
+### The biggest update so far. Creatures are here.
+
+- Creatures. Each one hunts in its own way.
+- A creature book next to the van computer.
+- More creatures come out the longer you stay out.
+- Fight back with the pistol, the axe or the van.
+- The radar beeps when something is close.
+- Roles. Only the delivery guy carries packages.
+- New player model with fingers, and 8 new costumes.
+- Digging spots and wrecked cars to loot.
+- New items: energy drink, firecracker and repair kit.
+- The van can break down.
+- Grab the gear stick without looking (hold left click).
+- Tape recorder on the dashboard and a coffee mug at the computer.
+- Dead players stay dead until the revive machine or the end of the day.
+- The compass doesn't mark the house anymore.
+- Lots of fixes.
+
 ## v0.1.92
 
 - **Separate volumes** for master, vehicle, SFX and rain in Settings > Audio.
