@@ -3,7 +3,7 @@
 Every versions so far.
 
 ## v0.2.0: The Darkness Update
-### The biggest update so far. Creatures are here.
+### The biggest update so far.
 
 - Creatures.
 - A creature book next to the van computer.
