@@ -2,6 +2,22 @@
 
 Every versions so far.
 
+## v0.2.2
+
+- Gift codes. Find papers with a code around the maps, the whole crew gets it. Redeem them for credits in the gift box on the main menu.
+- Only the driver can drive, only the helper reads maps, only the technician uses the computer. The helper can carry packages too.
+- When someone dies, their role goes to the others until they're revived.
+- Creatures go after whoever's closest, reach further and have quick attacks. Standing on a car won't save you anymore.
+- The Blind can't be killed.
+- The Unseen is harder to see.
+- The radar beeps every 5 seconds, with its own volume in Settings.
+- Toggle crouch in Settings.
+- Found items stay in the van between days.
+- Smoother Forest roads.
+- Credits page, and a message when you join someone on a different version.
+- The revive machine works once, and saves the last one alive by itself.
+- Lots of fixes.
+
 ## v0.2.0: The Darkness Update
 ### The biggest update so far.
 

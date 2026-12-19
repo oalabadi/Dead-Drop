@@ -2,7 +2,7 @@
 
 Dead Drop is a co-op horror delivery game for up to 4 players that I'm making on my own. You and your crew live out of a beat up van, take delivery jobs from the computer in the back, and drive packages to houses in the middle of the night.
 
-It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.2.1: The Darkness Update**.
+It's still early and still in development, so expect bugs, but it's very playable with friends. The current version is **v0.2.2: The Darkness Update**.
 
 ![A street in the City at night](Media/Screenshots/city-street.png)
 
@@ -18,6 +18,22 @@ Download the game on [[ITCH.IO](https://itsthndr.itch.io/dead-drop)]
 
 Every version so far is in **[RELEASES](RELEASES.md)**.
 
+
+## What's new in v0.2.2
+
+- Gift codes. Find papers with a code around the maps, the whole crew gets it. Redeem them for credits in the gift box on the main menu.
+- Only the driver can drive, only the helper reads maps, only the technician uses the computer. The helper can carry packages too.
+- When someone dies, their role goes to the others until they're revived.
+- Creatures go after whoever's closest, reach further and have quick attacks. Standing on a car won't save you anymore.
+- The Blind can't be killed.
+- The Unseen is harder to see.
+- The radar beeps every 5 seconds, with its own volume in Settings.
+- Toggle crouch in Settings.
+- Found items stay in the van between days.
+- Smoother Forest roads.
+- Credits page, and a message when you join someone on a different version.
+- The revive machine works once, and saves the last one alive by itself.
+- Lots of fixes.
 
 ## What's new in The Darkness Update (v0.2.0)
 
